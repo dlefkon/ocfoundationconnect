@@ -6,11 +6,16 @@
 /* ---------------------------------------------------------------------
    CONFIG — go-live placeholders (David's go required for each)
 
-   TRACKING_PHONE: Twilio call-tracking number, not yet purchased.
+   TRACKING_PHONE: Twilio homeowner call-tracking number
+     (bought Nov 27, 2026; the number itself is kept out of this repo
+     until go-live) — deliberately NOT set yet:
+     it goes in only after its TwiML test calls pass at a sitting with
+     David, so the number never appears on the site before the
+     forwarding/voicemail behind it is proven.
      - While empty: every "call" button links to the request form
        (/get-help/) instead of dialing, and no phone number is shown
        anywhere on the site. Button text stays "Call for a free estimate".
-     - When set (e.g. "+18455550100"): call buttons become tel: links
+     - When set: call buttons become tel: links
        and the number is displayed next to the button text.
 
    FORM_ENDPOINT: form backend URL (FormSubmit AJAX endpoint, wired
@@ -19,8 +24,9 @@
        online requests are not live yet. Nothing is sent, nothing is
        faked, and the visitor is pointed to the contact email.
 
-   CONTACT_EMAIL: contact@ocfoundationconnect.com — to be activated
-     when the domain's mail is set up at deploy time.
+   CONTACT_EMAIL: contact@ocfoundationconnect.com — forwarding to
+     David's Gmail is live (set up at deploy, Nov 19, 2026); FormSubmit
+     was activated on this address Nov 21, 2026.
    --------------------------------------------------------------------- */
 var CONFIG = {
   TRACKING_PHONE: "",
