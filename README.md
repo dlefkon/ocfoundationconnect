@@ -50,28 +50,30 @@ identical — edit the script and re-run it rather than editing 23 files by hand
 - **Lead forms:** TCPA consent checkbox (never pre-checked), honeypot field,
   "what happens next" strip. See pending items below for the submit behavior.
 
-## ⚠️ Three pending go-live items (placeholders in the CONFIG block of `site.js`)
+## Go-live items (CONFIG block of `site.js`) — status updated Nov 30, 2026
 
-1. **Twilio tracking number** — `CONFIG.TRACKING_PHONE = ""`. While empty, call
-   buttons show "Call for a free estimate" with **no number** and link to the form.
-   When David approves the Twilio purchase (~$1.15/mo), set the number and the
-   buttons become click-to-call automatically.
-2. **Form endpoint** — `CONFIG.FORM_ENDPOINT = ""`. While empty, submitting any
-   form sends nothing and shows an honest notice: "Online requests open soon —
-   this form is not yet live," plus the contact email. Set the endpoint URL when
-   the form backend is chosen; forms then post normally.
-3. **TrustedForm Certify** — each form contains a commented integration point
+1. **Twilio tracking number** — LIVE Dec 3, 2026: `CONFIG.TRACKING_PHONE`
+   is set to the homeowner tracking number (+1 845-697-1794, displayed as
+   (845) 697-1794 via `CONFIG.TRACKING_PHONE_DISPLAY`). The number was
+   bought Nov 27, 2026; its TwiML test calls passed at the Dec 2–3, 2026
+   sittings with David, and David gave the deploy word Dec 3, 2026. Call
+   buttons ("Call for a free estimate") are now click-to-call tel: links
+   showing the number on every page.
+2. **Form endpoint** — LIVE since Nov 21, 2026: `CONFIG.FORM_ENDPOINT` carries
+   the FormSubmit AJAX endpoint for contact@ocfoundationconnect.com, proven
+   end-to-end Nov 21 (a live /get-help/ test submission arrived in Gmail).
+3. **TrustedForm Certify** — STILL PENDING. Each form contains a commented integration point
    (search the HTML for "TrustedForm Certify integration point") with the hidden
    `tf_cert_url` field location noted. When the ActiveProspect account is active,
    add the Certify script there so every lead carries a consent certificate.
 
-Also at deploy: activate `contact@ocfoundationconnect.com` mailbox/forwarding
-(`CONFIG.CONTACT_EMAIL`, already referenced across the site).
+`contact@ocfoundationconnect.com` forwarding to David's Gmail is live
+(set up Nov 19, 2026; `CONFIG.CONTACT_EMAIL`, referenced across the site).
 
-## Deploy notes (not yet deployed)
+## Deploy notes (site is LIVE — deployed Nov 19, 2026, HTTPS live)
 
-- Host: GitHub Pages (same pattern as davidlefkon.com). Push this folder's contents
-  to the repo root; the `CNAME` file in this folder already contains exactly:
+- Host: GitHub Pages (same pattern as davidlefkon.com). This folder's contents
+  were pushed to the repo root; the `CNAME` file in this folder contains exactly:
   `ocfoundationconnect.com`
 - DNS at Porkbun: point the apex at GitHub Pages (A records 185.199.108.153 /
   .109.153 / .110.153 / .111.153) and `www` CNAME to the GitHub Pages host, then

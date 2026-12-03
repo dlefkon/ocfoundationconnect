@@ -7,16 +7,17 @@
    CONFIG — go-live placeholders (David's go required for each)
 
    TRACKING_PHONE: Twilio homeowner call-tracking number
-     (bought Nov 27, 2026; the number itself is kept out of this repo
-     until go-live) — deliberately NOT set yet:
-     it goes in only after its TwiML test calls pass at a sitting with
-     David, so the number never appears on the site before the
-     forwarding/voicemail behind it is proven.
+     (bought Nov 27, 2026) — SET LIVE Dec 3, 2026, on David's deploy
+     word, after its TwiML test calls passed at the Dec 2–3 sittings
+     with David (answered-call whisper, voicemail greeting,
+     voicemail-to-email + transcription, log separation all verified),
+     so the forwarding/voicemail behind the number is proven.
      - While empty: every "call" button links to the request form
        (/get-help/) instead of dialing, and no phone number is shown
        anywhere on the site. Button text stays "Call for a free estimate".
      - When set: call buttons become tel: links
-       and the number is displayed next to the button text.
+       and the number is displayed next to the button text
+       (TRACKING_PHONE_DISPLAY is the shown format).
 
    FORM_ENDPOINT: form backend URL (FormSubmit AJAX endpoint, wired
      Nov 21, 2026). Submissions are emailed to CONTACT_EMAIL.
@@ -29,7 +30,8 @@
      was activated on this address Nov 21, 2026.
    --------------------------------------------------------------------- */
 var CONFIG = {
-  TRACKING_PHONE: "",
+  TRACKING_PHONE: "+18456971794",
+  TRACKING_PHONE_DISPLAY: "(845) 697-1794",
   FORM_ENDPOINT: "https://formsubmit.co/ajax/contact@ocfoundationconnect.com",
   CONTACT_EMAIL: "contact@ocfoundationconnect.com"
 };
@@ -162,13 +164,13 @@ var STRINGS = {
     return Array.prototype.slice.call((root || document).querySelectorAll(sel));
   }
 
-  /* ---------- Call buttons (tracking number pending) ---------- */
+  /* ---------- Call buttons (tracking number live Dec 3, 2026) ---------- */
   $$(".call-btn").forEach(function (btn) {
     if (CONFIG.TRACKING_PHONE) {
       btn.setAttribute("href", "tel:" + CONFIG.TRACKING_PHONE);
       var num = document.createElement("span");
       num.className = "call-num";
-      num.textContent = " — " + CONFIG.TRACKING_PHONE;
+      num.textContent = " — " + (CONFIG.TRACKING_PHONE_DISPLAY || CONFIG.TRACKING_PHONE);
       btn.appendChild(num);
     } else {
       btn.setAttribute("href", GET_HELP);
