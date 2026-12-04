@@ -223,3 +223,25 @@ fieldset.field legend { font-weight: 700; color: var(--navy-dark); padding: 0 0.
 .footer-links a { text-decoration: none; font-weight: 600; }
 .footer-links a:hover { text-decoration: underline; }
 .footer-fine { font-size: 0.9rem; color: #aebfce; }
+
+/* ---------- Trust bar / hero CTA / form privacy ---------- */
+.trust-bar {
+  background: var(--navy);
+  color: #fff;
+  border-radius: var(--radius);
+  padding: 1rem 1.1rem;
+  margin: 1.25rem 0 0;
+}
+.trust-bar ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.8rem; }
+@media (min-width: 48rem) { .trust-bar ul { grid-template-columns: 1fr 1fr; } }
+.trust-item { display: flex; gap: 0.6rem; align-items: flex-start; font-size: 0.98rem; line-height: 1.45; }
+.trust-item svg { flex: none; width: 1.4rem; height: 1.4rem; color: #ffb98a; margin-top: 0.12rem; }
+.trust-item a { color: #fff; font-weight: 700; }
+.hero-cta { margin: 1.1rem 0 0.4rem; }
+.btn-lg { font-size: 1.12rem; padding: 0.85rem 1.5rem; }
+.hero-micro { color: var(--slate); font-size: 0.95rem; margin: 0; }
+.form-privacy {
+  display: flex; gap: 0.5rem; align-items: flex-start;
+  font-size: 0.92rem; color: var(--slate); margin: 0.8rem 0 0;
+}
+.form-privacy svg { flex: none; width: 1.15rem; height: 1.15rem; color: var(--navy); margin-top: 0.18rem; }
