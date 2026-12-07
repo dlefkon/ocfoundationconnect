@@ -2,6 +2,8 @@
 """Build the Wave 1 static site for Orange County Foundation & Basement Connect.
 Static output only — no build tools needed at deploy time."""
 import os
+import re
+import json
 
 BASE = os.path.expanduser(
     "~/workspace/goals/become-a-billionaire/files/ocfoundationconnect-site")
@@ -161,6 +163,62 @@ def disclosure(lang):
     return f'<div class="disclosure" role="note"><p>{DISCLOSURE_ES if lang == "es" else DISCLOSURE_EN}</p></div>'
 
 
+def _svg(path):
+    return ('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" '
+            'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" '
+            f'focusable="false">{path}</svg>')
+
+
+ICON_SHIELD = _svg('<path d="M12 3l7 3v5c0 4.5-3 7.6-7 9-4-1.4-7-4.5-7-9V6l7-3z"/>'
+                   '<path d="M9 11.5l2 2 4-4"/>')
+ICON_PERSON = _svg('<circle cx="12" cy="8" r="3.5"/>'
+                   '<path d="M5 20c1.4-3.4 4-5 7-5s5.6 1.6 7 5"/>')
+ICON_CHECK = _svg('<circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/>')
+ICON_PHONE = _svg('<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 '
+                  '19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 '
+                  '2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 '
+                  '2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/>')
+ICON_LOCK = _svg('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>')
+ICON_PIN = _svg('<path d="M12 21s-7-5.6-7-11a7 7 0 0 1 14 0c0 5.4-7 11-7 11z"/>'
+                '<circle cx="12" cy="10" r="2.5"/>')
+
+
+def trust_bar(lang):
+    """Honest trust strip: only statements that are true of this business.
+    Design icons only — no imitation certification seals."""
+    if lang == "es":
+        items = [
+            (ICON_SHIELD, "Negocio local registrado — DBA presentado en el condado de Orange, NY (nov. de 2026)"),
+            (ICON_PERSON, "Su solicitud va a <strong>un solo</strong> contratista local — nunca se vende a una lista ni se comparte con varias empresas"),
+            (ICON_CHECK, "Cotización gratuita — sin compromiso y sin presión"),
+            (ICON_PHONE, 'Le atiende una persona local de verdad: <a href="tel:+18456971794">(845) 697-1794</a>'),
+        ]
+    else:
+        items = [
+            (ICON_SHIELD, "Registered local business — DBA filed with Orange County, NY (Nov 2026)"),
+            (ICON_PERSON, "Your request goes to <strong>ONE</strong> local contractor — never sold to a list, never shared with multiple companies"),
+            (ICON_CHECK, "Free estimate request — no obligation, no pressure"),
+            (ICON_PHONE, 'A real local person answers: <a href="tel:+18456971794">(845) 697-1794</a>'),
+        ]
+    lis = "\n        ".join(
+        f'<li class="trust-item">{icon}<span>{text}</span></li>' for icon, text in items)
+    return f"""<div class="trust-bar" role="note">
+      <ul>
+        {lis}
+      </ul>
+    </div>"""
+
+
+def form_privacy(lang):
+    if lang == "es":
+        text = ("Su información se usa solo para conectarlo con un contratista local de "
+                "cimientos. Sin spam, sin llamadas automáticas, sin vender sus datos.")
+    else:
+        text = ("Your information is used only to connect you with one local foundation "
+                "contractor. No spam, no robocalls, no selling your data.")
+    return f'<p class="form-privacy">{ICON_LOCK}<span>{text}</span></p>'
+
+
 def next_strip(lang):
     if lang == "es":
         return ('<div class="next-strip"><strong>Qué sigue:</strong> un contratista local recibe su '
@@ -217,6 +275,7 @@ def short_form(lang, default_problem="", fid="sf"):
       <label for="{fid}-consent">{tcpa}</label>
     </div>
     <button class="btn btn-accent" type="submit">{submit}</button>
+    {form_privacy(lang)}
     {next_strip(lang)}
   </form>"""
 
@@ -245,6 +304,10 @@ def full_form(lang="en"):
       <input type="text" id="gf-zip" name="zip" inputmode="numeric" autocomplete="postal-code" maxlength="5" required>
     </div>
     <div class="field">
+      <label for="gf-town">Town / city <span class="hint">(optional)</span></label>
+      <input type="text" id="gf-town" name="town" autocomplete="address-level2">
+    </div>
+    <div class="field">
       <label for="gf-problem">What's the problem?</label>
       <select id="gf-problem" name="problem" required>
               {options_html(lang, "")}
@@ -271,6 +334,7 @@ def full_form(lang="en"):
       <label for="gf-consent">{tcpa}</label>
     </div>
     <button class="btn btn-accent" type="submit">Request my free estimate</button>
+    {form_privacy(lang)}
     {next_strip(lang)}
   </form>"""
 
@@ -325,14 +389,21 @@ def symptom_picker(lang):
 </div>"""
 
 
-def render(lang, title, desc, toggle_href, body, hero_h1=None, hero_lede=None):
+def render(lang, title, desc, toggle_href, body, hero_h1=None, hero_lede=None,
+           hero_cta=False):
     hero = ""
     if hero_h1:
+        cta = ""
+        if hero_cta:
+            cta = ('<p class="hero-cta"><a class="btn btn-accent btn-lg" href="/get-help/">'
+                   'Get my free estimate</a></p>'
+                   '<p class="hero-micro">Takes 30 seconds &middot; Free &middot; No obligation</p>')
         hero = (f'<div class="hero"><div class="wrap"><h1>{hero_h1}</h1>'
-                f'<p class="lede">{hero_lede or ""}</p></div></div>')
+                f'<p class="lede">{hero_lede or ""}</p>{cta}</div></div>')
         main_open = '<main id="main"><div class="wrap">'
     else:
         main_open = '<main id="main"><div class="wrap">'
+    body = trust_bar(lang) + "\n" + body
     return f"""<!DOCTYPE html>
 <html lang="{lang}">
 <head>
@@ -357,6 +428,112 @@ def render(lang, title, desc, toggle_href, body, hero_h1=None, hero_lede=None):
 </html>
 """
 
+# =====================================================================
+# SEO LAYER (added Dec 7, 2026) — canonical, Open Graph, JSON-LD schema,
+# sitemap.xml and robots.txt for every page, applied in one place so all
+# pages (core + draft-built) inherit. NOTE: no meta keywords tag — Google
+# has ignored it since 2009; it is deliberately omitted.
+# =====================================================================
+
+SITE_URL = "https://ocfoundationconnect.com"
+
+ORG_SCHEMA = {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "name": "Orange County Foundation & Basement Connect",
+    "url": SITE_URL + "/",
+    "email": "contact@ocfoundationconnect.com",
+    "telephone": "+1-845-697-1794",
+    "description": ("Referral service connecting Orange County, NY homeowners with one "
+                    "independent local foundation repair and basement waterproofing "
+                    "specialist. Not a contractor."),
+    "address": {
+        "@type": "PostalAddress",
+        "addressLocality": "Newburgh",
+        "addressRegion": "NY",
+        "postalCode": "12550",
+        "addressCountry": "US",
+    },
+    "areaServed": "Orange County, NY",
+}
+
+HOME_FAQ_SCHEMA = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+        {"@type": "Question", "name": "Does the estimate cost anything?",
+         "acceptedAnswer": {"@type": "Answer", "text": "No. The specialists we connect you with offer free estimates. You pay nothing to this service, and nothing to the contractor unless you hire them for work."}},
+        {"@type": "Question", "name": "Who will call me?",
+         "acceptedAnswer": {"@type": "Answer", "text": "One independent local foundation and waterproofing contractor — the single specialist your request is sent to. Not a call center, and not a string of companies."}},
+        {"@type": "Question", "name": "How many companies get my number?",
+         "acceptedAnswer": {"@type": "Answer", "text": "One. Your request is sent to a single contractor. We do not sell your information to multiple companies."}},
+        {"@type": "Question", "name": "What if nobody calls me?",
+         "acceptedAnswer": {"@type": "Answer", "text": "Tell us. Email contact@ocfoundationconnect.com and we'll look into what happened with your request."}},
+        {"@type": "Question", "name": "Are you the contractor?",
+         "acceptedAnswer": {"@type": "Answer", "text": "No. We are a referral service based in Newburgh, NY. We don't do the work, and we don't set the contractor's prices or schedule."}},
+    ],
+}
+
+
+def url_path_from_rel(rel):
+    if rel == "index.html":
+        return "/"
+    return "/" + rel[: -len("/index.html")] + "/"
+
+
+def seo_inject(html, url_path):
+    """Insert canonical + Open Graph + Twitter card + JSON-LD into <head>.
+    Idempotent: returns html unchanged if canonical already present."""
+    if 'rel="canonical"' in html:
+        return html
+    canonical = SITE_URL + url_path
+    mt = re.search(r"<title>(.*?)</title>", html, re.S)
+    md = re.search(r'<meta name="description" content="(.*?)"\s*/?>', html, re.S)
+    title = mt.group(1) if mt else BIZ_PLAIN
+    desc = md.group(1) if md else ""
+    schemas = [ORG_SCHEMA]
+    if url_path == "/":
+        schemas.append(HOME_FAQ_SCHEMA)
+    ld = "\n".join(
+        '<script type="application/ld+json">'
+        + json.dumps(s, ensure_ascii=False) + "</script>" for s in schemas)
+    tags = (
+        f'<link rel="canonical" href="{canonical}">\n'
+        f'<meta property="og:type" content="website">\n'
+        f'<meta property="og:site_name" content="{BIZ_PLAIN}">\n'
+        f'<meta property="og:title" content="{title}">\n'
+        f'<meta property="og:description" content="{desc}">\n'
+        f'<meta property="og:url" content="{canonical}">\n'
+        f'<meta name="twitter:card" content="summary">\n'
+        f'<meta name="twitter:title" content="{title}">\n'
+        f'<meta name="twitter:description" content="{desc}">\n'
+        f"{ld}\n"
+    )
+    return html.replace("</head>", tags + "</head>", 1)
+
+
+def write_sitemap_robots(base):
+    """Scan the built tree for index.html pages and (re)write sitemap.xml
+    + robots.txt covering every page on disk. Called at the end of every
+    build (core and drafts) so the sitemap is always complete."""
+    urls = []
+    for root, dirs, files in os.walk(base):
+        dirs[:] = [d for d in dirs if not d.startswith(".")]
+        if "index.html" in files:
+            rel = os.path.relpath(os.path.join(root, "index.html"), base)
+            urls.append(url_path_from_rel(rel.replace(os.sep, "/")))
+    urls.sort()
+    body = "".join(f"  <url><loc>{SITE_URL}{u}</loc></url>\n" for u in urls)
+    with open(os.path.join(base, "sitemap.xml"), "w", encoding="utf-8") as f:
+        f.write('<?xml version="1.0" encoding="UTF-8"?>\n'
+                '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+                + body + "</urlset>\n")
+    with open(os.path.join(base, "robots.txt"), "w", encoding="utf-8") as f:
+        f.write("User-agent: *\nAllow: /\n\n"
+                f"Sitemap: {SITE_URL}/sitemap.xml\n")
+    return urls
+
+
 PAGES = []  # (path, html)
 
 # =====================================================================
@@ -375,6 +552,13 @@ town_list_html = "\n        ".join(f"<li>{t}</li>" for t in TOWNS)
 
 home_body = f"""
 {disclosure("en")}
+<section>
+  <h2>Our mission</h2>
+  <p>We connect Orange County homeowners facing foundation cracks and wet basements with
+  one trusted local contractor — the right pro for their exact problem — fast, free for the
+  homeowner, and with no runaround. One problem, one pro: your information is never sold to
+  a list of companies.</p>
+</section>
 <section>
   <h2>Start with what you're seeing</h2>
   <p>Most people don't search for "foundation repair." They search for the thing they just
@@ -453,9 +637,10 @@ PAGES.append(("index.html", render(
     "/es/impermeabilizacion-de-sotanos/",
     home_body,
     hero_h1="Water in the basement? Cracks in the foundation?",
-    hero_lede=("Tell us what you're seeing. We'll connect you with one independent local "
-               "specialist in Orange County, NY — free estimate, no obligation, and your "
-               "request goes to one contractor, not a list."))))
+    hero_lede=("Tell us what you're seeing and we'll connect you with one trusted local "
+               "specialist in Orange County, NY. Fast local response, a free estimate, and "
+               "no obligation — your request goes to one contractor, not a list."),
+    hero_cta=True)))
 
 how_body = f"""
 {disclosure("en")}
@@ -488,6 +673,10 @@ how_body = f"""
   <p>We are a referral service run under the name {BIZ}, based in Newburgh, NY. We built this
   site to route Orange County homeowners to a local specialist without the usual lead-mill
   runaround: one request, one contractor, no bidding war over your phone number.</p>
+  <p><strong>Our mission:</strong> We connect Orange County homeowners facing foundation
+  cracks and wet basements with one trusted local contractor — the right pro for their exact
+  problem — fast, free for the homeowner, and with no runaround. One problem, one pro: your
+  information is never sold to a list of companies.</p>
   <p>We are <strong>not</strong> a contractor. We don't inspect homes, we don't quote prices
   for work, we don't schedule the contractor's crews, and we don't guarantee any contractor's
   work. The estimate, the contract, and the work itself are between you and the contractor.
@@ -1340,6 +1529,7 @@ PAGES.append(svc_page_es("es/costo-reparacion-de-grietas-en-cimientos",
 
 count = 0
 for rel, html in PAGES:
+    html = seo_inject(html, url_path_from_rel(rel))
     dest = os.path.join(BASE, rel)
     os.makedirs(os.path.dirname(dest), exist_ok=True)
     with open(dest, "w", encoding="utf-8") as f:
@@ -1349,5 +1539,8 @@ for rel, html in PAGES:
 
 with open(os.path.join(BASE, "CNAME"), "w", encoding="utf-8") as f:
     f.write("ocfoundationconnect.com\n")
+
+_sitemap_urls = write_sitemap_robots(BASE)
+print("SITEMAP URLS:", len(_sitemap_urls))
 
 print("TOTAL PAGES:", count)
