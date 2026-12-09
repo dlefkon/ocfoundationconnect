@@ -30,8 +30,39 @@ FALLBACK_SLUGS = {  # drafts with no Proposed URL line — slug the draft itself
     "DRAFT-sump-float-switch-guide.md": "/sump-pump-float-switch/",
 }
 
+# Exact meta descriptions for pages whose drafts give the builder nothing
+# usable (generic fallback, a "Proposed slug:" line, or a table fragment as
+# the first paragraph). Source: hidden_files/meta-description-fixes-dec8.md.
+META_OVERRIDES = {
+    "basement-water-alarms-and-leak-sensors":
+        "Basement water alarms and leak sensors: where to place them, battery vs Wi-Fi, and what an alert means. One local pro referral in Orange County, NY.",
+    "clay-soil-and-your-foundation":
+        "How Orange County clay soil expands, shrinks, and pushes on foundation walls — the signs to watch and when to call one local specialist.",
+    "sewer-backup-vs-groundwater":
+        "Sewer backup or groundwater? How to tell them apart by smell, timing, and where the water enters — and who to call first in Orange County, NY.",
+    "tree-roots-and-your-foundation":
+        "Do tree roots crack foundations? What roots actually do to walls, pipes, and soil moisture — and when it is a foundation problem, not a tree problem.",
+    "sump-pump-airlock-weep-hole":
+        "Sump pump airlock: why a weep hole matters, where it goes, and how to fix a pump that runs but moves no water. Orange County, NY homeowner guide.",
+    "sump-pump-smells":
+        "Why your sump pit smells — sewer gas, stagnant water, or iron bacteria — what each smell means, and the fixes that are safe to try yourself.",
+    "window-well-flooding":
+        "Window well flooding into the basement: clogged drains, bad covers, and grading fixes, plus when the water is really a foundation-drain problem.",
+    "basement-utility-sink-leak-or-groundwater":
+        "Wet floor by the laundry or utility sink: is it a plumbing leak or groundwater? Simple tests to tell, and when to call one Orange County, NY pro.",
+    "clogged-drain-tile":
+        "Clogged drain tile signs and tests — slow sump pits, cove-joint seepage, iron ochre — and what actually clears it. Orange County, NY guide.",
+    "iron-bacteria-orange-slime":
+        "Orange slime in your sump pit is usually iron bacteria (iron ochre). What it clogs, what is safe to clean, and when to call a local specialist.",
+    "sump-pump-float-switch":
+        "The float switch is the small part that floods basements: tethered vs vertical floats, stuck-switch signs, and replacement basics for homeowners.",
+    "foundation-inspection-what-to-expect":
+        "Foundation inspection in Orange County, NY: what actually happens, how a home inspector, contractor, and engineer differ, and what it should cost.",
+}
+
 META_MARKERS = (
-    "draft only", "not deployed", "proposed url", "deploy on david",
+    "draft only", "not deployed", "proposed url", "proposed slug:",
+    "prepared:", "date drafted:", "deploy on david",
     "internal links", "buyer coverage", "faithful translation",
     "flagged for david", "legal text", "source: live", "twin of the live",
     "david's word", "david’s word", "status: draft",
@@ -41,7 +72,7 @@ META_MARKERS = (
     "this draft", "guide draft", "draft itself", "follow-up draft",
     "from the same run", "cross-link once deployed",
     "prior drafts", "draft pattern", "monitoring draft", "sump draft",
-    "(draft)", "face of the draft",
+    "(draft)", "face of the draft", "remaining es twins", "twins after this",
 )
 
 
@@ -56,7 +87,8 @@ def scrub(text):
     return " ".join(kept).strip()
 
 DROP_PREFIXES = (
-    "# draft", "draft only", "drafted", "proposed url", "status:", "note:",
+    "# draft", "draft only", "drafted", "proposed url", "proposed slug:",
+    "prepared:", "date drafted:", "status:", "note:",
     "en source:", "internal links", "es twins still", "buyer coverage note",
     "spanish twin", "deploy on", "**title:**", "**h1:**", "**intro:**",
     "**cta:**", "cta:", "cta →", "**qué sigue:**", "**que sigue:**",
@@ -149,6 +181,28 @@ def convert(fname):
         if intro is None and s.lower().startswith("**intro:**"):
             intro = plain(re.sub(r"^\*\*Intro:\*\*\s*", "", s))
 
+    # Class 3 fix (Dec 9 repush): DRAFT-es-solicitar-ayuda.md is a component
+    # spec for the ES twin of /get-help/, not prose — its bracket markers are
+    # the spec of the components the page must carry. Build the body from the
+    # same components as the EN page (ZIP checker + full form) instead of
+    # rendering the markers as literal text.
+    custom_body = None
+    if fname == "DRAFT-es-solicitar-ayuda.md":
+        h1 = "Solicite una evaluación gratuita"
+        custom_body = (
+            bs.disclosure("es")
+            + "\n<section>\n  <h2>Primero — ¿la casa está en el Condado de Orange?</h2>\n  "
+            + bs.zip_checker("es", "zc-es-gethelp")
+            + "\n</section>\n<section>\n  <h2>Solicite una evaluación gratuita</h2>\n"
+            + "  <p>Complete este formulario y su solicitud irá a un especialista local "
+              "independiente — no a una lista de empresas. La evaluación es gratuita y "
+              "sin obligación.</p>\n  "
+            + bs.full_form("es")
+            + "\n  <p>Este servicio es para propietarios. Si usted alquila, su arrendador "
+              "es la persona que puede solicitar trabajo en la propiedad — los "
+              "arrendadores pueden usar este formulario para una casa de su propiedad.</p>"
+            + "\n</section>")
+
     # body conversion
     sections = []
     cur = []
@@ -157,6 +211,10 @@ def convert(fname):
     drop_section = False
     h1_candidates = []
     first_para = None
+    if custom_body is not None:
+        lines = []  # body comes from components, not the markdown spec
+        first_para = ("Un formulario, un especialista local, una llamada de "
+                      "respuesta. Esto es exactamente lo que le pedimos y por qué.")
 
     def flush_list():
         nonlocal listbuf, listtag
@@ -236,6 +294,8 @@ def convert(fname):
         title = h1 + " | " + BIZ_PLAIN
     lede = scrub(intro) if intro else (first_para or "")
     body_text_len = len(plain(" ".join(sections)))
+    if custom_body is not None:
+        body_text_len = len(plain(custom_body))
     if body_text_len < 200:
         return {"file": fname, "status": "skipped",
                 "reason": f"body too thin ({body_text_len} chars)"}
@@ -243,24 +303,29 @@ def convert(fname):
     desc_src = lede if len(lede) >= 60 else (first_para or lede)
     desc = desc_src if len(desc_src) <= 158 else desc_src[:155].rsplit(" ", 1)[0] + "…"
     desc = desc.replace('"', "'")
+    desc = META_OVERRIDES.get(url.strip("/"), desc)
 
     slug = url.strip("/")
     is_legal = lang == "es" and slug.split("/")[-1] in LEGAL_SLUGS
-    body = bs.disclosure(lang) + "\n" + "\n".join(sections)
-    if not is_legal:
-        if lang == "es":
-            form_head = "Pida una cotización gratuita"
-            toggle = "/"
-        else:
-            form_head = "Get a free estimate for your home"
-            toggle = "/es/impermeabilizacion-de-sotanos/"
-        fid = "sf-" + slug.replace("/", "-")[-14:]
-        body += (f"\n<section>\n  <h2>{form_head}</h2>\n"
-                 f"  {bs.short_form(lang, problem_for(slug, lang), fid)}\n</section>")
+    if custom_body is not None:
+        body = custom_body
+        toggle = "/"
     else:
-        toggle = "/"
-    if lang == "es" and not is_legal:
-        toggle = "/"
+        body = bs.disclosure(lang) + "\n" + "\n".join(sections)
+        if not is_legal:
+            if lang == "es":
+                form_head = "Pida una cotización gratuita"
+                toggle = "/"
+            else:
+                form_head = "Get a free estimate for your home"
+                toggle = "/es/impermeabilizacion-de-sotanos/"
+            fid = "sf-" + slug.replace("/", "-")[-14:]
+            body += (f"\n<section>\n  <h2>{form_head}</h2>\n"
+                     f"  {bs.short_form(lang, problem_for(slug, lang), fid)}\n</section>")
+        else:
+            toggle = "/"
+        if lang == "es" and not is_legal:
+            toggle = "/"
     html = bs.render(lang, H.escape(title, quote=True), desc, toggle, body,
                      hero_h1=H.escape(h1), hero_lede=H.escape(lede))
     html = bs.seo_inject(html, url)

@@ -56,36 +56,26 @@
     </div>
 <div class="disclosure" role="note"><p><strong>Importante:</strong> Orange County Foundation &amp; Basement Connect es un <strong>servicio de referidos, no un contratista</strong>. Conectamos a propietarios del condado de Orange con <strong>un</strong> especialista local independiente en cimientos y en impermeabilización de sótanos. No hacemos el trabajo de cimientos ni de impermeabilización, no somos el contratista que lo contactará y no tenemos otra relación con ese contratista que la de enviarle su solicitud.</p></div>
 <section>
-  <p>Un formulario, un especialista local, una llamada de respuesta. Esto es exactamente lo que le pedimos y por qué.</p>
-  <p>Conectamos a propietarios del Condado de Orange con UN especialista local independiente en reparación de cimientos e impermeabilización de sótanos. Nosotros no realizamos el trabajo, no somos el contratista que lo contactará y no estamos afiliados con ese contratista más allá de enviarle su solicitud.</p>
-</section>
-<section>
   <h2>Primero — ¿la casa está en el Condado de Orange?</h2>
-  <p>Este servicio cubre casas en el Condado de Orange, NY. Ingrese su código postal para confirmar antes de enviar una solicitud. [ZIP checker — same tool as EN page]</p>
+  <div class="tool">
+  <h2>Revise si su casa está en la zona de servicio</h2>
+  <p>Este servicio cubre casas en el condado de Orange, NY. Ingrese su código postal para confirmarlo antes de enviar una solicitud.</p>
+  <form class="zip-checker" novalidate>
+    <div class="tool-row">
+      <div class="field">
+        <label for="zc-es-gethelp-zip">Su código postal</label>
+        <input type="text" id="zc-es-gethelp-zip" name="zip" inputmode="numeric" autocomplete="postal-code" maxlength="5" required>
+      </div>
+      <button class="btn" type="submit">Revisar mi código</button>
+    </div>
+  </form>
+  <div class="tool-result" aria-live="polite"></div>
+</div>
 </section>
 <section>
   <h2>Solicite una evaluación gratuita</h2>
   <p>Complete este formulario y su solicitud irá a un especialista local independiente — no a una lista de empresas. La evaluación es gratuita y sin obligación.</p>
-  <p>Fields (same names/order as EN form):</p>
-  <ul>
-    <li>Nombre completo</li>
-    <li>Número de teléfono (el contratista llamará a este número)</li>
-    <li>Correo electrónico (opcional)</li>
-    <li>Código postal de la casa</li>
-    <li>¿Cuál es el problema? — Grietas en las paredes / Agua en el sótano / Paredes arqueadas o inclinadas / Olor a humedad o moho / Pisos inclinados o desnivelados / Problema con la bomba de sumidero / Humedad en el espacio de arrastre / Otra cosa / no estoy seguro</li>
-    <li>[Checkbox, required] Soy el propietario de esta casa, o soy el cónyuge del propietario o una persona autorizada para tomar decisiones.</li>
-    <li>Mejor momento para llamarle: Mañana / Tarde / Noche</li>
-    <li>¿Algo más que el especialista deba saber? (opcional)</li>
-    <li>Las llamadas y los mensajes pueden ser grabados. El consentimiento no es una condición para recibir el servicio y puedo cancelarlo en cualquier momento.</li>
-  </ul>
-  <p>Button: Solicitar mi evaluación gratuita</p>
-  <p>Este servicio es para propietarios. Si usted alquila, su arrendador es la persona que puede solicitar trabajo en la propiedad — los arrendadores pueden usar este formulario para una casa de su propiedad.</p>
-  <p>Footer disclosure (same as EN): Orange County Foundation &amp; Basement Connect es un servicio de referidos. No somos contratistas, no realizamos trabajos de cimientos ni de impermeabilización y no estamos afiliados con el especialista independiente que recibe su solicitud.</p>
-</section>
-<section>
-  <h2>Pida una cotización gratuita</h2>
   <form class="lead-form" method="post" action="" novalidate>
-    <h3>Pida una cotización gratuita</h3>
     <!-- TrustedForm Certify integration point (account pending):
          when the ActiveProspect TrustedForm account is active, add the
          Certify script here and capture the certificate URL into the
@@ -94,21 +84,30 @@
     <div class="hp" aria-hidden="true">
       <label>Company website <input type="text" name="company_website" tabindex="-1" autocomplete="off"></label>
     </div>
+    <p class="problem-tag" hidden></p>
     <div class="field">
-      <label for="sf-olicitar-ayuda-name">Nombre completo</label>
-      <input type="text" id="sf-olicitar-ayuda-name" name="name" autocomplete="name" required>
+      <label for="gf-name">Nombre completo</label>
+      <input type="text" id="gf-name" name="name" autocomplete="name" required>
     </div>
     <div class="field">
-      <label for="sf-olicitar-ayuda-phone">Teléfono</label>
-      <input type="tel" id="sf-olicitar-ayuda-phone" name="phone" autocomplete="tel" required>
+      <label for="gf-phone">Número de teléfono <span class="hint">(el contratista llamará a este número)</span></label>
+      <input type="tel" id="gf-phone" name="phone" autocomplete="tel" required>
     </div>
     <div class="field">
-      <label for="sf-olicitar-ayuda-zip">Código postal</label>
-      <input type="text" id="sf-olicitar-ayuda-zip" name="zip" inputmode="numeric" autocomplete="postal-code" maxlength="5" required>
+      <label for="gf-email">Correo electrónico <span class="hint">(opcional)</span></label>
+      <input type="email" id="gf-email" name="email" autocomplete="email">
     </div>
     <div class="field">
-      <label for="sf-olicitar-ayuda-problem">¿Cuál es el problema?</label>
-      <select id="sf-olicitar-ayuda-problem" name="problem" required>
+      <label for="gf-zip">Código postal de la casa</label>
+      <input type="text" id="gf-zip" name="zip" inputmode="numeric" autocomplete="postal-code" maxlength="5" required>
+    </div>
+    <div class="field">
+      <label for="gf-town">Pueblo o ciudad <span class="hint">(opcional)</span></label>
+      <input type="text" id="gf-town" name="town" autocomplete="address-level2">
+    </div>
+    <div class="field">
+      <label for="gf-problem">¿Cuál es el problema?</label>
+      <select id="gf-problem" name="problem" required>
               <option value="" disabled>Elija la opción más parecida</option>
               <option value="cracks">Grietas en las paredes</option>
               <option value="water">Agua en el sótano</option>
@@ -121,13 +120,30 @@
       </select>
     </div>
     <div class="check">
-      <input type="checkbox" id="sf-olicitar-ayuda-consent" name="consent" required>
-      <label for="sf-olicitar-ayuda-consent">Al marcar esta casilla, acepto que me contacten por llamada o mensaje de texto sobre mi solicitud el contratista local independiente al que se envíe mi solicitud, y este servicio de referidos. Las llamadas y los mensajes pueden grabarse. El consentimiento no es condición para recibir el servicio y puedo cancelarlo en cualquier momento.</label>
+      <input type="checkbox" id="gf-own" name="own_home" required>
+      <label for="gf-own">Soy el propietario de esta casa, o soy el cónyuge del propietario o una persona autorizada para tomar decisiones.</label>
     </div>
-    <button class="btn btn-accent" type="submit">Pedir mi cotización gratuita</button>
+    <fieldset class="field">
+      <legend>Mejor momento para llamarle</legend>
+      <div class="radio-row">
+        <label><input type="radio" name="callback" value="morning"> Mañana</label>
+        <label><input type="radio" name="callback" value="afternoon"> Tarde</label>
+        <label><input type="radio" name="callback" value="evening"> Noche</label>
+      </div>
+    </fieldset>
+    <div class="field">
+      <label for="gf-message">¿Algo más que el especialista deba saber? <span class="hint">(opcional)</span></label>
+      <textarea id="gf-message" name="message"></textarea>
+    </div>
+    <div class="check">
+      <input type="checkbox" id="gf-consent" name="consent" required>
+      <label for="gf-consent">Al marcar esta casilla, acepto que me contacten por llamada o mensaje de texto sobre mi solicitud el contratista local independiente al que se envíe mi solicitud, y este servicio de referidos. Las llamadas y los mensajes pueden grabarse. El consentimiento no es condición para recibir el servicio y puedo cancelarlo en cualquier momento.</label>
+    </div>
+    <button class="btn btn-accent" type="submit">Solicitar mi evaluación gratuita</button>
     <p class="form-privacy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Su información se usa solo para conectarlo con un contratista local de cimientos. Sin spam, sin llamadas automáticas, sin vender sus datos.</span></p>
     <div class="next-strip"><strong>Qué sigue:</strong> un contratista local recibe su solicitud &rarr; lo llama a usted &rarr; cotización gratuita, sin compromiso.</div>
   </form>
+  <p>Este servicio es para propietarios. Si usted alquila, su arrendador es la persona que puede solicitar trabajo en la propiedad — los arrendadores pueden usar este formulario para una casa de su propiedad.</p>
 </section>
 </div>
 </main>

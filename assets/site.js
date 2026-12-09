@@ -4,14 +4,9 @@
    ===================================================================== */
 
 /* ---------------------------------------------------------------------
-   CONFIG — go-live placeholders (David's go required for each)
+   CONFIG
 
-   TRACKING_PHONE: Twilio homeowner call-tracking number
-     (bought Nov 27, 2026) — SET LIVE Dec 3, 2026, on David's deploy
-     word, after its TwiML test calls passed at the Dec 2–3 sittings
-     with David (answered-call whisper, voicemail greeting,
-     voicemail-to-email + transcription, log separation all verified),
-     so the forwarding/voicemail behind the number is proven.
+   TRACKING_PHONE: the homeowner call-tracking number shown on the site.
      - While empty: every "call" button links to the request form
        (/get-help/) instead of dialing, and no phone number is shown
        anywhere on the site. Button text stays "Call for a free estimate".
@@ -19,15 +14,13 @@
        and the number is displayed next to the button text
        (TRACKING_PHONE_DISPLAY is the shown format).
 
-   FORM_ENDPOINT: form backend URL (FormSubmit AJAX endpoint, wired
-     Nov 21, 2026). Submissions are emailed to CONTACT_EMAIL.
+   FORM_ENDPOINT: form backend URL (FormSubmit AJAX endpoint).
+     Submissions are emailed to CONTACT_EMAIL.
      - If emptied again: submitting a form shows an honest notice that
        online requests are not live yet. Nothing is sent, nothing is
        faked, and the visitor is pointed to the contact email.
 
-   CONTACT_EMAIL: contact@ocfoundationconnect.com — forwarding to
-     David's Gmail is live (set up at deploy, Nov 19, 2026); FormSubmit
-     was activated on this address Nov 21, 2026.
+   CONTACT_EMAIL: contact@ocfoundationconnect.com
    --------------------------------------------------------------------- */
 var CONFIG = {
   TRACKING_PHONE: "+18456971794",
@@ -273,7 +266,15 @@ var STRINGS = {
         if (key === "company_website") { return; }
         data[key] = value;
       });
-      data._subject = "New estimate request — ocfoundationconnect.com";
+      /* A form may carry its own hidden _subject field (the contractor
+         referral form does); {contractor_name} in it is filled from that
+         form's field. Every other form gets the default subject. */
+      if (data._subject) {
+        data._subject = data._subject.replace("{contractor_name}",
+          data.contractor_name || "");
+      } else {
+        data._subject = "New estimate request — ocfoundationconnect.com";
+      }
       data._template = "table";
       data._captcha = "false";
       var btn = $("button[type='submit']", form);
@@ -286,7 +287,7 @@ var STRINGS = {
       }).then(function (res) {
         if (!res.ok) { throw new Error("form backend " + res.status); }
         form.reset();
-        showNotice(S.formSuccess);
+        showNotice(form.getAttribute("data-success") || S.formSuccess);
       }).catch(function () {
         showNotice(S.formError);
       }).then(function () {

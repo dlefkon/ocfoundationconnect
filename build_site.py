@@ -283,59 +283,146 @@ def short_form(lang, default_problem="", fid="sf"):
 def full_form(lang="en"):
     es = lang == "es"
     tcpa = TCPA_ES if es else TCPA_EN
+    if es:
+        name_l = "Nombre completo"
+        phone_l = 'Número de teléfono <span class="hint">(el contratista llamará a este número)</span>'
+        email_l = 'Correo electrónico <span class="hint">(opcional)</span>'
+        zip_l = "Código postal de la casa"
+        town_l = 'Pueblo o ciudad <span class="hint">(opcional)</span>'
+        prob_l = "¿Cuál es el problema?"
+        own_l = ("Soy el propietario de esta casa, o soy el cónyuge del "
+                 "propietario o una persona autorizada para tomar decisiones.")
+        legend_l = "Mejor momento para llamarle"
+        cb_labels = ("Mañana", "Tarde", "Noche")
+        msg_l = '¿Algo más que el especialista deba saber? <span class="hint">(opcional)</span>'
+        submit_l = "Solicitar mi evaluación gratuita"
+    else:
+        name_l = "Full name"
+        phone_l = 'Phone number <span class="hint">(the contractor will call this number)</span>'
+        email_l = 'Email <span class="hint">(optional)</span>'
+        zip_l = "ZIP code of the home"
+        town_l = 'Town / city <span class="hint">(optional)</span>'
+        prob_l = "What's the problem?"
+        own_l = ("I own the home at this address, or I am the owner's spouse "
+                 "or authorized decision-maker.")
+        legend_l = "Best time to call you back"
+        cb_labels = ("Morning", "Afternoon", "Evening")
+        msg_l = 'Anything else the specialist should know? <span class="hint">(optional)</span>'
+        submit_l = "Request my free estimate"
     return f"""<form class="lead-form" method="post" action="" novalidate>
 {TRUSTEDFORM_COMMENT}
 {HONEYPOT}
     <p class="problem-tag" hidden></p>
     <div class="field">
-      <label for="gf-name">Full name</label>
+      <label for="gf-name">{name_l}</label>
       <input type="text" id="gf-name" name="name" autocomplete="name" required>
     </div>
     <div class="field">
-      <label for="gf-phone">Phone number <span class="hint">(the contractor will call this number)</span></label>
+      <label for="gf-phone">{phone_l}</label>
       <input type="tel" id="gf-phone" name="phone" autocomplete="tel" required>
     </div>
     <div class="field">
-      <label for="gf-email">Email <span class="hint">(optional)</span></label>
+      <label for="gf-email">{email_l}</label>
       <input type="email" id="gf-email" name="email" autocomplete="email">
     </div>
     <div class="field">
-      <label for="gf-zip">ZIP code of the home</label>
+      <label for="gf-zip">{zip_l}</label>
       <input type="text" id="gf-zip" name="zip" inputmode="numeric" autocomplete="postal-code" maxlength="5" required>
     </div>
     <div class="field">
-      <label for="gf-town">Town / city <span class="hint">(optional)</span></label>
+      <label for="gf-town">{town_l}</label>
       <input type="text" id="gf-town" name="town" autocomplete="address-level2">
     </div>
     <div class="field">
-      <label for="gf-problem">What's the problem?</label>
+      <label for="gf-problem">{prob_l}</label>
       <select id="gf-problem" name="problem" required>
               {options_html(lang, "")}
       </select>
     </div>
     <div class="check">
       <input type="checkbox" id="gf-own" name="own_home" required>
-      <label for="gf-own">I own the home at this address, or I am the owner's spouse or authorized decision-maker.</label>
+      <label for="gf-own">{own_l}</label>
     </div>
     <fieldset class="field">
-      <legend>Best time to call you back</legend>
+      <legend>{legend_l}</legend>
       <div class="radio-row">
-        <label><input type="radio" name="callback" value="morning"> Morning</label>
-        <label><input type="radio" name="callback" value="afternoon"> Afternoon</label>
-        <label><input type="radio" name="callback" value="evening"> Evening</label>
+        <label><input type="radio" name="callback" value="morning"> {cb_labels[0]}</label>
+        <label><input type="radio" name="callback" value="afternoon"> {cb_labels[1]}</label>
+        <label><input type="radio" name="callback" value="evening"> {cb_labels[2]}</label>
       </div>
     </fieldset>
     <div class="field">
-      <label for="gf-message">Anything else the specialist should know? <span class="hint">(optional)</span></label>
+      <label for="gf-message">{msg_l}</label>
       <textarea id="gf-message" name="message"></textarea>
     </div>
     <div class="check">
       <input type="checkbox" id="gf-consent" name="consent" required>
       <label for="gf-consent">{tcpa}</label>
     </div>
-    <button class="btn btn-accent" type="submit">Request my free estimate</button>
+    <button class="btn btn-accent" type="submit">{submit_l}</button>
     {form_privacy(lang)}
     {next_strip(lang)}
+  </form>"""
+
+
+def referral_form():
+    """Contractor referral form (English only). Submits through the same
+    .lead-form handler in site.js to the same FormSubmit endpoint as the
+    homeowner forms. The hidden form_type + _subject fields mark it as a
+    contractor referral, so it lands in the same inbox clearly separated
+    from homeowner estimate requests; site.js fills {contractor_name} in
+    the subject from the form's own field."""
+    return f"""<form class="lead-form" method="post" action="" novalidate data-success="Thank you — your referral was sent. We'll connect the homeowner with one local foundation contractor, and your referral credit is tracked to the phone number you gave us: if we collect for this lead, you get 50%, paid when the buyer pays. Questions? Call (845) 697-1794.">
+{HONEYPOT}
+    <input type="hidden" name="form_type" value="contractor_referral">
+    <input type="hidden" name="_subject" value="CONTRACTOR REFERRAL — {{contractor_name}} — ocfoundationconnect.com">
+    <fieldset class="field">
+      <legend>About you</legend>
+      <div class="field">
+        <label for="rf-contractor-name">Your name</label>
+        <input type="text" id="rf-contractor-name" name="contractor_name" autocomplete="name" required>
+      </div>
+      <div class="field">
+        <label for="rf-contractor-phone">Your phone number <span class="hint">(your referral credit is tracked to this number)</span></label>
+        <input type="tel" id="rf-contractor-phone" name="contractor_phone" autocomplete="tel" required>
+      </div>
+      <div class="field">
+        <label for="rf-contractor-company">Your company <span class="hint">(optional)</span></label>
+        <input type="text" id="rf-contractor-company" name="contractor_company" autocomplete="organization">
+      </div>
+    </fieldset>
+    <fieldset class="field">
+      <legend>About the homeowner</legend>
+      <div class="field">
+        <label for="rf-homeowner-name">Homeowner's name</label>
+        <input type="text" id="rf-homeowner-name" name="homeowner_name" required>
+      </div>
+      <div class="field">
+        <label for="rf-homeowner-phone">Homeowner's phone number <span class="hint">(must be a real, working number)</span></label>
+        <input type="tel" id="rf-homeowner-phone" name="homeowner_phone" required>
+      </div>
+      <div class="field">
+        <label for="rf-town">Town</label>
+        <input type="text" id="rf-town" name="town" autocomplete="address-level2" required>
+      </div>
+      <div class="field">
+        <label for="rf-problem">What's the problem?</label>
+        <select id="rf-problem" name="problem" required>
+          <option value="" disabled selected>Choose the closest match</option>
+          <option value="foundation_crack">Foundation crack</option>
+          <option value="wet_basement">Wet basement</option>
+          <option value="waterproofing">Basement waterproofing</option>
+          <option value="other">Other</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="rf-notes">Notes <span class="hint">(optional)</span></label>
+        <textarea id="rf-notes" name="notes"></textarea>
+      </div>
+    </fieldset>
+    <button class="btn btn-accent" type="submit">Send the referral</button>
+    {form_privacy("en")}
+    <div class="next-strip"><strong>What happens next:</strong> we connect the homeowner with one local foundation contractor &rarr; the buyer pays us for the lead &rarr; you get 50% of what we collect, paid when the buyer pays.</div>
   </form>"""
 
 
@@ -883,6 +970,49 @@ PAGES.append(("get-help/index.html", render(
     "/es/impermeabilizacion-de-sotanos/", gethelp_body,
     hero_h1="Request a free estimate",
     hero_lede="One form, one local specialist, one call back. Here's exactly what we ask and why.")))
+
+referral_body = f"""
+{disclosure("en")}
+<section>
+  <h2>Run into a foundation job that isn't yours?</h2>
+  <p>If you're a contractor and you come across a cracked foundation or a wet basement that's
+  not your trade — or bigger than you want to take on — don't just walk away from it. Refer it
+  here instead. The homeowner still gets the work done, and you take half of what we collect
+  for the lead.</p>
+</section>
+<section>
+  <h2>How referrals work</h2>
+  <ul>
+    <li><strong>Send us the homeowner.</strong> Fill out the form below with your name and
+    phone number, and the homeowner's name, phone number, town, and problem.</li>
+    <li><strong>The homeowner goes to ONE contractor.</strong> We connect them with one
+    independent local foundation and basement waterproofing specialist. Their information is
+    never sold to a list of companies.</li>
+    <li><strong>You get 50% of what we collect.</strong> When the buyer pays us for the lead,
+    you get half of it — paid when the buyer pays. If we don't collect, nobody owes anything.</li>
+    <li><strong>The number has to be real.</strong> The homeowner's phone number must be a
+    real, working number for the referral to count.</li>
+    <li><strong>Your phone number is your credit.</strong> We track every referral to the
+    phone number you give us, so use the same number every time you refer.</li>
+  </ul>
+</section>
+<section>
+  <h2>Refer a job</h2>
+  {referral_form()}
+</section>
+<section>
+  <h2>Prefer to talk first?</h2>
+  <p>Call us at <a href="tel:+18456971794">(845) 697-1794</a> or email
+  <a href="mailto:{EMAIL}">{EMAIL}</a>. {BIZ} is a referral service based in
+  Newburgh, NY, serving homeowners across Orange County, NY.</p>
+</section>
+"""
+PAGES.append(("contractors-refer-a-job/index.html", render(
+    "en", "Refer a Job — Contractors | " + BIZ_PLAIN,
+    "Contractors: refer a foundation crack or wet basement job in Orange County, NY that is not your trade, and get 50% of what we collect for the lead.",
+    "/es/impermeabilizacion-de-sotanos/", referral_body,
+    hero_h1="Refer a job",
+    hero_lede="Foundation work that isn't your trade? Refer it here — the homeowner gets one local specialist, and you get 50% of what we collect.")))
 
 # =====================================================================
 # WAVE 1 SERVICE / PROBLEM PAGES (English)
