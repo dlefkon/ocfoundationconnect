@@ -63,6 +63,12 @@ TCPA_ES = (
     "para recibir el servicio y puedo cancelarlo en cualquier momento."
 )
 
+# Form action for every lead form: the same FormSubmit AJAX endpoint the
+# site.js handler posts to (site.js always preventDefault()s and fetches
+# CONFIG.FORM_ENDPOINT, so this only serves as the no-JS fallback and
+# must be non-empty for valid HTML).
+FORM_ACTION = "https://formsubmit.co/ajax/contact@ocfoundationconnect.com"
+
 TRUSTEDFORM_COMMENT = """    <!-- TrustedForm Certify integration point (account pending):
          when the ActiveProspect TrustedForm account is active, add the
          Certify script here and capture the certificate URL into the
@@ -231,11 +237,14 @@ def options_html(lang, default):
     opts = PROBLEM_OPTIONS_ES if lang == "es" else PROBLEM_OPTIONS_EN
     out = []
     for val, label in opts:
-        sel = " selected" if val == default and val != "" else ""
-        dis = " disabled" if val == "" and not default else ""
-        if val == "" and default:
+        if val == "":
+            # Placeholder label option: a required select must always have
+            # this empty-value option first (HTML spec / W3C), even when a
+            # default problem below is preselected.
+            out.append(f'<option value="" disabled>{label}</option>')
             continue
-        out.append(f'<option value="{val}"{sel}{dis}>{label}</option>')
+        sel = " selected" if val == default else ""
+        out.append(f'<option value="{val}"{sel}>{label}</option>')
     return "\n              ".join(out)
 
 
@@ -248,7 +257,7 @@ def short_form(lang, default_problem="", fid="sf"):
     submit = "Pedir mi cotización gratuita" if es else "Request my free estimate"
     heading = "Pida una cotización gratuita" if es else "Request a free estimate"
     tcpa = TCPA_ES if es else TCPA_EN
-    return f"""<form class="lead-form" method="post" action="" novalidate>
+    return f"""<form class="lead-form" method="post" action="{FORM_ACTION}" novalidate>
     <h3>{heading}</h3>
 {TRUSTEDFORM_COMMENT}
 {HONEYPOT}
@@ -309,7 +318,7 @@ def full_form(lang="en"):
         cb_labels = ("Morning", "Afternoon", "Evening")
         msg_l = 'Anything else the specialist should know? <span class="hint">(optional)</span>'
         submit_l = "Request my free estimate"
-    return f"""<form class="lead-form" method="post" action="" novalidate>
+    return f"""<form class="lead-form" method="post" action="{FORM_ACTION}" novalidate>
 {TRUSTEDFORM_COMMENT}
 {HONEYPOT}
     <p class="problem-tag" hidden></p>
@@ -372,7 +381,7 @@ def referral_form():
     contractor referral, so it lands in the same inbox clearly separated
     from homeowner estimate requests; site.js fills {contractor_name} in
     the subject from the form's own field."""
-    return f"""<form class="lead-form" method="post" action="" novalidate data-success="Thank you — your referral was sent. We'll connect the homeowner with one local foundation contractor, and your referral credit is tracked to the phone number you gave us: if we collect for this lead, you get 50%, paid when the buyer pays. Questions? Call (845) 697-1794.">
+    return f"""<form class="lead-form" method="post" action="{FORM_ACTION}" novalidate data-success="Thank you — your referral was sent. We'll connect the homeowner with one local foundation contractor, and your referral credit is tracked to the phone number you gave us: if we collect for this lead, you get 50%, paid when the buyer pays. Questions? Call (845) 697-1794.">
 {HONEYPOT}
     <input type="hidden" name="form_type" value="contractor_referral">
     <input type="hidden" name="_subject" value="CONTRACTOR REFERRAL — {{contractor_name}} — ocfoundationconnect.com">
