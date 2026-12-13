@@ -62,7 +62,7 @@ META_OVERRIDES = {
 
 META_MARKERS = (
     "draft only", "not deployed", "proposed url", "proposed slug:",
-    "prepared:", "date drafted:", "deploy on david",
+    "prepared:", "date drafted:", "deploy on david", "carry verbatim",
     "internal links", "buyer coverage", "faithful translation",
     "flagged for david", "legal text", "source: live", "twin of the live",
     "david's word", "david’s word", "status: draft",
