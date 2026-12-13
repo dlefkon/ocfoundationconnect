@@ -617,7 +617,11 @@ def write_sitemap_robots(base):
         dirs[:] = [d for d in dirs if not d.startswith(".")]
         if "index.html" in files:
             rel = os.path.relpath(os.path.join(root, "index.html"), base)
-            urls.append(url_path_from_rel(rel.replace(os.sep, "/")))
+            path = url_path_from_rel(rel.replace(os.sep, "/"))
+            # /thank-you/ is a noindex conversion page — keep it out of
+            # the sitemap (added Dec 12, 2026 with the hand-built SEM pages).
+            if path != "/thank-you/":
+                urls.append(path)
     urls.sort()
     body = "".join(f"  <url><loc>{SITE_URL}{u}</loc></url>\n" for u in urls)
     with open(os.path.join(base, "sitemap.xml"), "w", encoding="utf-8") as f:
