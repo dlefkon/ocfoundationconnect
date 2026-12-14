@@ -10,7 +10,7 @@ import os, re, sys, json, html as H
 import importlib.util
 
 BASE = os.path.expanduser(
-    "~/workspace/goals/become-a-billionaire/files/ocfoundationconnect-site")
+    "/home/hatch/workspace/goals/become-a-billionaire/hidden_files/pairs21-66-build-dec14")
 spec = importlib.util.spec_from_file_location(
     "build_site", os.path.join(BASE, "build_site.py"))
 bs = importlib.util.module_from_spec(spec)
@@ -73,6 +73,11 @@ META_MARKERS = (
     "from the same run", "cross-link once deployed",
     "prior drafts", "draft pattern", "monitoring draft", "sump draft",
     "(draft)", "face of the draft", "remaining es twins", "twins after this",
+    "es twin:", "en twin:", "not yet drafted", "becomes pair",
+    "no deploy deadline", "proposed slug", "window 3",
+    "internal links (all verified", "enlaces internos (todos verificados",
+    "verified live in the local site tree", "no contractor number appears",
+    "per number discipline", "the guide becomes", "when drafted.",
 )
 
 
@@ -97,6 +102,8 @@ DROP_PREFIXES = (
     "es twin:", "translation of", "source page:", "sibling guides",
 )
 DROP_SECTIONS = ("disclosure + cta", "disclosure", "cta", "fuentes", "sources")
+DROP_SECTION_PREFIXES = ("build notes", "notas de construcción",
+                         "internal links", "enlaces internos")
 
 
 def clean_url(raw):
@@ -219,7 +226,13 @@ def convert(fname):
     def flush_list():
         nonlocal listbuf, listtag
         if listbuf:
-            items = "\n".join(f"    <li>{inline(i)}</li>" for i in listbuf)
+            rendered = [inline(i) for i in listbuf]
+            rendered = [r for r in rendered
+                        if re.sub(r"<[^>]+>", "", r).strip()]
+            if not rendered:
+                listbuf, listtag = [], None
+                return
+            items = "\n".join(f"    <li>{r}</li>" for r in rendered)
             cur.append(f"  <{listtag}>\n{items}\n  </{listtag}>")
             listbuf, listtag = [], None
 
@@ -241,7 +254,8 @@ def convert(fname):
             heading = plain(s[3:])
             heading = re.sub(r"\s*\((?:draft|not deployed)[^)]*\)", "", heading,
                              flags=re.I)
-            drop_section = heading.lower() in DROP_SECTIONS
+            drop_section = (heading.lower() in DROP_SECTIONS
+                            or heading.lower().startswith(DROP_SECTION_PREFIXES))
             if not drop_section:
                 cur.append(f"  <h2>{H.escape(heading)}</h2>")
             continue
