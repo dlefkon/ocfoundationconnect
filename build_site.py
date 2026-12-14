@@ -1027,6 +1027,140 @@ PAGES.append(("contractors-refer-a-job/index.html", render(
     hero_h1="Refer a job",
     hero_lede="Foundation work that isn't your trade? Refer it here — the homeowner gets one local specialist, and you get 50% of what we collect.")))
 
+local_pros_body = f"""
+{disclosure("en")}
+<section>
+  <h2>Why this page exists</h2>
+  <p>We connect Orange County homeowners with one local foundation and basement
+  waterproofing specialist — that is all we do. But basement water rarely travels alone.
+  The problem that brought you here often sits right next to a different trade's problem:
+  the inspector who first flagged the crack, the septic system that gets confused with
+  groundwater, the plumbing leak that was never groundwater at all, or the yard that keeps
+  sending water at the house. The businesses below are local and work in those trades.</p>
+</section>
+<section>
+  <h2>Home inspectors</h2>
+  <p>An inspector is usually the first person to put "foundation crack" or "water
+  intrusion" in writing — most often during a home purchase. If you are buying, our guide to
+  <a href="/buying-a-home-with-foundation-issues/">buying a home with foundation issues</a>
+  explains what those findings do and don't mean.</p>
+  <div class="cards">
+    <div class="card">
+      <h3><a href="https://rocknrollhomeinspections.com" target="_blank" rel="noopener">Rock &amp; Roll Home Inspections LLC</a></h3>
+      <p><strong>Trade:</strong> Home inspection<br>
+      <strong>Area:</strong> Orange County and neighboring Hudson Valley counties</p>
+      <p>A licensed local home inspector — the kind of inspection that surfaces foundation
+      and water findings before a sale closes.</p>
+    </div>
+    <div class="card">
+      <h3><a href="https://www.rcrinspection.com" target="_blank" rel="noopener">RCR Inspections, Inc.</a></h3>
+      <p><strong>Trade:</strong> Home inspection<br>
+      <strong>Area:</strong> Orange County and the wider Hudson Valley</p>
+      <p>Home inspections for buyers and sellers across the region, including the
+      foundation and moisture checks that start most basement conversations.</p>
+    </div>
+    <div class="card">
+      <h3><a href="https://longsgcs.net" target="_blank" rel="noopener">Longs GCS LLC</a></h3>
+      <p><strong>Trade:</strong> Home inspection<br>
+      <strong>Area:</strong> Orange County, including Montgomery and Blooming Grove</p>
+      <p>A licensed home inspector whose site publishes homeowner guidance alongside its
+      inspection services.</p>
+    </div>
+  </div>
+</section>
+<section>
+  <h2>Septic &amp; sewer</h2>
+  <p>A failing septic system and plain groundwater get mistaken for each other all the
+  time — and the fix for one does nothing for the other. Our
+  <a href="/septic-backup-or-groundwater-basement/">septic backup or groundwater guide</a>
+  walks through telling them apart.</p>
+  <div class="cards">
+    <div class="card">
+      <h3><a href="https://digsomething.com" target="_blank" rel="noopener">Dig Something Septic</a></h3>
+      <p><strong>Trade:</strong> Septic pumping, inspections, repairs, and installs<br>
+      <strong>Area:</strong> Based in Goshen; serves Orange, Sullivan, and Ulster counties</p>
+      <p>An owner-operated septic company — the call to make when the water problem turns
+      out to be on the septic side.</p>
+    </div>
+    <div class="card">
+      <h3><a href="https://www.busybeesepticservices.com" target="_blank" rel="noopener">Busy Bee Septic and Excavating LLC</a></h3>
+      <p><strong>Trade:</strong> Septic services and excavating<br>
+      <strong>Area:</strong> Based in Maybrook; serves Orange County</p>
+      <p>Septic work plus the excavating side — drainage and grading around a foundation
+      included.</p>
+    </div>
+  </div>
+</section>
+<section>
+  <h2>Plumbing, heating &amp; cooling</h2>
+  <p>Some "basement water" is a plumbing leak wearing a disguise. If water shows up with
+  no rain in sight, start with our
+  <a href="/water-main-leak-or-groundwater/">water main leak or groundwater guide</a> —
+  then call a plumber if the sort says plumbing.</p>
+  <div class="cards">
+    <div class="card">
+      <h3><a href="https://nebraskyplumbing.com" target="_blank" rel="noopener">Nebrasky Plumbing, Heating &amp; Cooling</a></h3>
+      <p><strong>Trade:</strong> Plumbing, heating, and cooling<br>
+      <strong>Area:</strong> Based in Monroe; serves all of Orange County</p>
+      <p>A family-owned local company whose plumbers work in Orange County basements
+      every day — sump pumps, water heaters, and leaks included.</p>
+    </div>
+    <div class="card">
+      <h3><a href="https://jonesservices.com" target="_blank" rel="noopener">Jones Services</a></h3>
+      <p><strong>Trade:</strong> Plumbing, HVAC, and electrical<br>
+      <strong>Area:</strong> Based in Goshen; serves the Hudson Valley</p>
+      <p>A long-running Goshen company covering the three trades that meet in a basement:
+      water, heat, and power.</p>
+    </div>
+  </div>
+</section>
+<section>
+  <h2>Drainage &amp; yard water</h2>
+  <p>Plenty of wet basements start outside: grading that slopes the wrong way, downspouts
+  dumping at the foundation, runoff with nowhere to go. Our
+  <a href="/basement-water-after-rain/">basement water after rain guide</a> covers the
+  inside view; these are the local pros for the yard side.</p>
+  <div class="cards">
+    <div class="card">
+      <h3><a href="https://bernickerandsonlandscaping.com" target="_blank" rel="noopener">Bernicker &amp; Son Landscaping</a></h3>
+      <p><strong>Trade:</strong> Landscaping and yard drainage — French drains, grading, downspout extensions, dry wells<br>
+      <strong>Area:</strong> Newburgh</p>
+      <p>A Newburgh company whose drainage work is the yard side of the same problem we
+      sort from the basement side.</p>
+    </div>
+    <div class="card">
+      <h3><a href="https://krafftslandscape.com" target="_blank" rel="noopener">Krafft's Property Services</a></h3>
+      <p><strong>Trade:</strong> Landscaping and drainage — grading, drains, runoff management<br>
+      <strong>Area:</strong> Based in Cornwall; serves all of Orange County</p>
+      <p>Drainage work aimed at moving water away from the foundation instead of
+      into it.</p>
+    </div>
+  </div>
+</section>
+<section>
+  <h2>About this list — please read</h2>
+  <p>These businesses are listed because they are local and work in the trades above —
+  nothing more. We have <strong>no partnership or business arrangement</strong> with any
+  of them, nobody pays to be listed here, and a listing is <strong>not an endorsement</strong>
+  or a guarantee of anyone's work. Check any pro's license, insurance, and references the
+  way you would with any business you found on your own. If we missed a local pro in one of
+  these trades, email us at <a href="mailto:{EMAIL}">{EMAIL}</a>.</p>
+</section>
+<section>
+  <h2>And if the problem IS the foundation or the waterproofing?</h2>
+  <p>That's our lane. Send one request and we'll connect you with one independent local
+  specialist for a free estimate — or call
+  <a href="tel:+18456971794">(845) 697-1794</a>.</p>
+  <p><a class="btn btn-accent" href="/get-help/">Request a free estimate</a></p>
+</section>
+"""
+PAGES.append(("local-pros/index.html", render(
+    "en", "Local Pros We Point Homeowners To | " + BIZ_PLAIN,
+    "Local Orange County, NY pros for the problems around a wet basement: home inspectors, septic services, plumbers, and drainage landscapers. Listed by a local referral service; no endorsement implied.",
+    "/es/impermeabilizacion-de-sotanos/", local_pros_body,
+    hero_h1="Local pros we point homeowners to",
+    hero_lede="Foundation and waterproofing are our lane. When the problem around your basement belongs to a different trade, these are local businesses in those trades.")))
+
 # =====================================================================
 # WAVE 1 SERVICE / PROBLEM PAGES (English)
 # =====================================================================
