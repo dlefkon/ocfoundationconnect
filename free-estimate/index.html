@@ -129,6 +129,15 @@ gtag('js', new Date());
       <input type="text" id="fe-town" name="town" autocomplete="address-level2">
     </div>
     <div class="field">
+      <label for="fe-service">What do you need?</label>
+      <select id="fe-service" name="service" required>
+              <option value="" disabled>Choose one</option>
+              <option value="foundation">Foundation repair</option>
+              <option value="waterproofing">Basement waterproofing</option>
+              <option value="not-sure">Not sure</option>
+      </select>
+    </div>
+    <div class="field">
       <label for="fe-problem">What are you seeing?</label>
       <select id="fe-problem" name="problem" required>
               <option value="" disabled>Choose the closest match</option>
