@@ -93,6 +93,11 @@ gtag('js', new Date());
          the countable conversion. site.js is intentionally not loaded on
          this page because its lead-form handler would intercept the
          submit and post it through the AJAX endpoint instead. -->
+    <!-- K4 FIX (Dec 17, 2026, deployed with David's go): added the
+         own_home checkbox and the TCPA consent checkbox (field names and
+         consent text identical to /get-help/) so a lead from this form can
+         meet the plan SS4 billable definition (own-home confirmed + TCPA
+         consent captured) off the form alone. -->
     <input type="hidden" name="_next" value="https://ocfoundationconnect.com/thank-you/">
     <input type="hidden" name="_subject" value="New estimate request — ocfoundationconnect.com">
     <input type="hidden" name="_template" value="table">
@@ -135,9 +140,17 @@ gtag('js', new Date());
               <option value="other">Other</option>
       </select>
     </div>
+    <div class="check">
+      <input type="checkbox" id="fe-own" name="own_home" required>
+      <label for="fe-own">I own the home at this address, or I am the owner's spouse or authorized decision-maker.</label>
+    </div>
     <div class="field">
       <label for="fe-message">Anything else the specialist should know? <span class="hint">(optional)</span></label>
       <textarea id="fe-message" name="message"></textarea>
+    </div>
+    <div class="check">
+      <input type="checkbox" id="fe-consent" name="consent" required>
+      <label for="fe-consent">By checking this box, I agree to be contacted by phone call or text message about my request by the one independent local contractor my request is sent to, and by this referral service about my request. Calls and texts may be recorded. Consent is not a condition of receiving service, and I can opt out at any time.</label>
     </div>
     <button class="btn btn-accent" type="submit">Request My Free Estimate</button>
     <p class="form-consent">By submitting, you agree that Orange County Foundation &amp; Basement Connect may share this request with ONE local contractor, and that the contractor may call or text you about your request. Message/data rates may apply. This is not a condition of purchase.</p>
