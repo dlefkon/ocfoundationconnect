@@ -10,7 +10,7 @@ import os, re, sys, json, html as H
 import importlib.util
 
 BASE = os.path.expanduser(
-    "/home/hatch/workspace/goals/become-a-billionaire/hidden_files/pairs21-66-build-dec14")
+    "/home/hatch/workspace/goals/become-a-billionaire/hidden_files/pairs100-119-build-dec19")
 spec = importlib.util.spec_from_file_location(
     "build_site", os.path.join(BASE, "build_site.py"))
 bs = importlib.util.module_from_spec(spec)
@@ -76,6 +76,7 @@ META_MARKERS = (
     "es twin:", "en twin:", "not yet drafted", "becomes pair",
     "no deploy deadline", "proposed slug", "window 3",
     "internal links (all verified", "enlaces internos (todos verificados",
+    "phone on page:", "teléfono en la página", "enlaces internos:",
     "verified live in the local site tree", "no contractor number appears",
     "per number discipline", "the guide becomes", "when drafted.",
 )
