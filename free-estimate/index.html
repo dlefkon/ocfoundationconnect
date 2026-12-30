@@ -69,6 +69,16 @@ gtag('js', new Date());
         <li class="trust-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg><span>A real local person answers: <a href="tel:+18456971794">(845) 697-1794</a></span></li>
       </ul>
     </div>
+<div class="capacity-line is-open" role="note"><p>This week (Dec 28–Jan 3): our Orange County specialist is taking new estimate requests — we review every new request within one business day. Use the form below to request yours.</p></div>
+<section class="promises" aria-label="Our promises">
+  <h2>Our promises — what we will never do</h2>
+  <ul>
+      <li><strong>The estimate is always free.</strong> Requesting one costs you nothing, ever.</li>
+      <li><strong>We will never ask for money, a card, or bank details.</strong> Not on this form, and not by phone. If anyone claiming to be us asks, it is not us — hang up.</li>
+      <li><strong>Our calls come only from one number — and we will identify the specialist's call before it comes.</strong> If we — this service — call you about your request, it will only ever be from <a href="tel:+18456971794">(845) 697-1794</a>. Your specialist will call from their own business number — we will tell you their name and that number first, before they call. If a call about your request comes from any other number, hang up and call us at <a href="tel:+18456971794">(845) 697-1794</a>.</li>
+      <li><strong>One specialist only.</strong> Your request goes to one local specialist only — never a list of companies — and we will tell you their name and their calling number before they call you, and their name again before any visit.</li>
+  </ul>
+</section>
 
 
 
@@ -78,8 +88,7 @@ gtag('js', new Date());
   <ol class="steps">
     <li><strong>You send one request.</strong> Tell us the problem and your ZIP code. Your
     request goes to exactly one independent local specialist — never a list of companies.</li>
-    <li><strong>The specialist calls you.</strong> They'll ask a few questions and, if it's a
-    fit, schedule a visit at a time that works for you.</li>
+    <li><strong>The specialist calls you.</strong> Here is the real timing: we review and qualify your request first (that can take until the next morning); then the specialist's payment for your request has to post and clear, which takes 1–2 business days; only then is your request released and the specialist calls you. So the call typically comes within 2–3 business days — sooner when every step moves fast. If your request starts before a weekend or holiday, it takes longer: the business-day steps pause until the next business day. They'll ask a few questions and, if it's a fit, schedule a visit at a time that works for you.</li>
     <li><strong>You get a free estimate.</strong> The contractor inspects in person and quotes
     the work. No obligation — the decision is yours.</li>
   </ol>
@@ -104,6 +113,12 @@ gtag('js', new Date());
     <input type="hidden" name="_captcha" value="false">
     <input type="hidden" name="_honey" style="display:none">
     <input type="hidden" name="campaign" id="sem-campaign" value="wp">
+    <input type="hidden" name="utm_source" id="sem-utm-source" value="">
+    <input type="hidden" name="utm_medium" id="sem-utm-medium" value="">
+    <input type="hidden" name="utm_campaign" id="sem-utm-campaign" value="">
+    <input type="hidden" name="utm_term" id="sem-utm-term" value="">
+    <input type="hidden" name="gclid" id="sem-gclid" value="">
+    <input type="hidden" name="landing_page" id="sem-landing-page" value="">
     <!-- TrustedForm Certify integration point (account pending):
          when the ActiveProspect TrustedForm account is active, add the
          Certify script here and capture the certificate URL into the
@@ -136,6 +151,7 @@ gtag('js', new Date());
               <option value="waterproofing">Basement waterproofing</option>
               <option value="not-sure">Not sure</option>
       </select>
+      <p class="hint">Water coming in, damp, sump problems = waterproofing. Cracks, bowing, or settling = foundation repair. Not sure? Pick Not sure — most first-time callers do, and it changes nothing about how fast you're called. <a href="/foundation-repair-vs-basement-waterproofing/">Foundation repair vs. waterproofing — which do you need?</a></p>
     </div>
     <div class="field">
       <label for="fe-problem">What are you seeing?</label>
@@ -154,6 +170,20 @@ gtag('js', new Date());
       <label for="fe-own">I own the home at this address, or I am the owner's spouse or authorized decision-maker.</label>
     </div>
     <div class="field">
+      <label for="fe-deadline">Is there a deadline? <span class="hint">(optional — especially if the home is rented out)</span></label>
+      <select id="fe-deadline" name="deadline_type">
+              <option value="" selected>Select if one applies</option>
+              <option value="tenant_notice">Tenant has given written notice</option>
+              <option value="inspection_scheduled">Town or code inspection scheduled</option>
+              <option value="tenant_moving">Tenant moving in or out</option>
+              <option value="none">No deadline</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="fe-deadline-date">Deadline date <span class="hint">(optional)</span></label>
+      <input type="date" id="fe-deadline-date" name="deadline_date">
+    </div>
+    <div class="field">
       <label for="fe-message">Anything else the specialist should know? <span class="hint">(optional)</span></label>
       <textarea id="fe-message" name="message"></textarea>
     </div>
@@ -164,7 +194,7 @@ gtag('js', new Date());
     <button class="btn btn-accent" type="submit">Request My Free Estimate</button>
     <p class="form-consent">By submitting, you agree that Orange County Foundation &amp; Basement Connect may share this request with ONE local contractor, and that the contractor may call or text you about your request. Message/data rates may apply. This is not a condition of purchase.</p>
     <p class="form-privacy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Your information is used only to connect you with one local foundation contractor. No spam, no robocalls, no selling your data.</span></p>
-    <div class="next-strip"><strong>What happens next:</strong> one local contractor gets your request &rarr; they call you &rarr; free estimate, no obligation.</div>
+    <div class="next-strip"><strong>What happens next:</strong> one local contractor gets your request &rarr; we review it, and the specialist's payment posts and clears (1–2 business days) &rarr; before they call, we tell you their name and the number they will call from — their own business number; our own calls come only from (845) 697-1794 &rarr; they call you — typically within 2–3 business days, sooner when possible; weekends and holidays add time &rarr; free estimate, no obligation.</div>
   </form>
 </div>
 </div>
@@ -191,7 +221,9 @@ gtag('js', new Date());
 <div class="call-bar"><a href="tel:+18456971794">Call (845) 697-1794 — free estimate</a></div>
 <script>
 /* SEM headline variants (plan SS6): one page, campaign parameter.
-   ?c=wp (default) / ?c=emerg / ?c=crack swaps the headline to match
+   ?c=wp (default) / ?c=emerg / ?c=crack / ?c=sump / ?c=cost (sump+cost
+   added Dec 28, 2026, Kinks AL1 — source only, NOT yet deployed) swaps
+   the headline to match
    the ad group, records the campaign in the form's hidden field, and
    preselects the matching problem. The no-JS default is the WP
    (waterproofing) variant, exactly as written in the HTML above. */
@@ -199,7 +231,9 @@ gtag('js', new Date());
   var variants = {
     wp:    { h1: "Basement Waterproofing in Orange County, NY", problem: "" },
     emerg: { h1: "Water in Your Basement After the Rain?", problem: "water" },
-    crack: { h1: "Foundation Crack Repair in Orange County, NY", problem: "cracks" }
+    crack: { h1: "Foundation Crack Repair in Orange County, NY", problem: "cracks" },
+    sump:  { h1: "Sump Pump Installation & Repair in Orange County, NY", problem: "sump" },
+    cost:  { h1: "What Does Basement Waterproofing Cost in Orange County, NY?", problem: "" }
   };
   var c = new URLSearchParams(window.location.search).get("c") || "wp";
   if (!Object.prototype.hasOwnProperty.call(variants, c)) { c = "wp"; }
@@ -207,6 +241,51 @@ gtag('js', new Date());
   document.getElementById("sem-h1").textContent = v.h1;
   document.getElementById("sem-campaign").value = c;
   if (v.problem) { document.getElementById("fe-problem").value = v.problem; }
+  /* Lead source capture (F2, Dec 29, 2026): this page does not load
+     site.js, so the same first-touch rule runs inline. This page's own
+     URL parameters win for this page's fields; the sessionStorage
+     store written by site.js (key ocf_source_v1) is only a fallback
+     for a parameter this URL does not carry, and values found here are
+     written back to that store only where the store has none — first
+     touch wins in both directions. The AL1 campaign field above is a
+     separate field and is never touched here (see slice conflict C3). */
+  var fq = new URLSearchParams(window.location.search);
+  var fstore = {};
+  try { fstore = JSON.parse(window.sessionStorage.getItem("ocf_source_v1") || "{}") || {}; } catch (e) { fstore = {}; }
+  var ffields = { utm_source: "sem-utm-source", utm_medium: "sem-utm-medium",
+    utm_campaign: "sem-utm-campaign", utm_term: "sem-utm-term", gclid: "sem-gclid" };
+  Object.keys(ffields).forEach(function (key) {
+    var val = fq.get(key) || fstore[key] || "";
+    if (val && !fstore[key]) { fstore[key] = val; }
+    var el = document.getElementById(ffields[key]);
+    if (el) { el.value = val; }
+  });
+  if (!fstore.landing_page) { fstore.landing_page = window.location.pathname; }
+  var lpEl = document.getElementById("sem-landing-page");
+  if (lpEl) { lpEl.value = fstore.landing_page || window.location.pathname; }
+  try { window.sessionStorage.setItem("ocf_source_v1", JSON.stringify(fstore)); } catch (e) {}
+})();
+</script>
+<script>
+/* F13 submit guard (Kinks F13): /free-estimate/ does not load site.js,
+   so its classic FormSubmit POST has no double-submit protection.
+   On first submit, disable the button and relabel it; a second
+   submit is blocked. Does not preventDefault, alter the form
+   action, the _next redirect, or any conversion code — the first
+   POST proceeds exactly as before. */
+(function () {
+  var form = document.querySelector("form.lead-form");
+  if (!form) { return; }
+  var submitted = false;
+  form.addEventListener("submit", function (ev) {
+    if (submitted) { ev.preventDefault(); return; }
+    submitted = true;
+    var btn = form.querySelector("button[type='submit']");
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = "Sending…";
+    }
+  });
 })();
 </script>
 </body>
