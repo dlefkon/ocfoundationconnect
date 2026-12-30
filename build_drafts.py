@@ -56,6 +56,8 @@ META_OVERRIDES = {
         "Orange slime in your sump pit is usually iron bacteria (iron ochre). What it clogs, what is safe to clean, and when to call a local specialist.",
     "sump-pump-float-switch":
         "The float switch is the small part that floods basements: tethered vs vertical floats, stuck-switch signs, and replacement basics for homeowners.",
+    "es/costo-de-impermeabilizacion-de-sotanos":
+        "¿Cuánto cuesta la impermeabilización de un sótano? Rango típico: $5,000–$15,000 para sistemas de drenaje interior. Qué cambia el precio y estimaciones gratuitas en persona.",
     "foundation-inspection-what-to-expect":
         "Foundation inspection in Orange County, NY: what actually happens, how a home inspector, contractor, and engineer differ, and what it should cost.",
 }
@@ -160,6 +162,285 @@ def problem_for(slug, lang):
     return ""
 
 
+# I41 (Dec 30, 2026): Roofing Connect pre-launch alert list \u2014 the opt-in
+# block (bs.roofing_alert_block) rides the draft build on exactly these
+# roof-relevant guides. A signup is never a lead (see build_site.py).
+ROOFING_ALERT_SLUGS = {
+    "basement-water-after-new-roof-or-gutters",
+    "gutter-overflow-basement-water",
+    "ice-dam-leaking-into-walls-and-basement",
+    "grading-and-downspouts",
+    "downspout-extensions-how-far",
+    "buried-downspout-line-clogged",
+    "water-dripping-from-basement-ceiling",
+    "water-stains-at-top-of-basement-wall",
+    "wind-driven-rain-basement-leak",
+    "deck-ledger-flashing-leak-or-groundwater",
+    "chimney-leaning-separating-from-house",
+    "water-at-chimney-base-in-basement",
+    "es/agua-en-el-sotano-tras-techo-o-canalones-nuevos",
+    "es/dique-de-hielo-filtraciones",
+    "es/agua-que-gotea-del-techo-del-sotano",
+    "es/manchas-de-agua-en-la-parte-alta-de-la-pared-del-sotano",
+    "es/lluvia-impulsada-por-el-viento-en-el-sotano",
+    "es/agua-en-la-base-de-la-chimenea",
+}
+
+# ---------------------------------------------------------------------
+# Related-links blocks + guides hubs (search-ranking panel move 2 /
+# A-2, Dec 30, 2026). Before this, 487 of 511 pages were unreachable by
+# internal links from the homepage: guides linked almost nothing, and
+# the town pages were linked from nowhere. Now every draft-built guide
+# ends with a related-guides block (same-language pages picked by
+# slug-token overlap, ties broken by problem family, short titles as
+# anchors) plus a link to the guides hub, and the build writes the
+# /guides/ and /es/guias/ hubs listing the whole library.
+#
+# The picker and the hubs draw from the LIVE catalog: when a
+# live-urls.txt file sits in BASE (one URL path per line), only those
+# URLs \u2014 plus CATALOG_EXTRA, the pages a build is adding on purpose
+# \u2014 can be linked or listed, so a fresh build can never point a
+# live page at a gated draft that a later prune removes. With no
+# live-urls.txt, the catalog is every buildable draft (the behavior a
+# from-scratch tree wants).
+CATALOG_EXTRA = {
+    "/foundation-waterproofing-newburgh-ny/",
+    "/es/impermeabilizacion-de-sotanos-newburgh-ny/",
+}
+CORE_CATALOG = [
+    ("/foundation-repair-orange-county-ny/", "en", "Foundation repair in Orange County, NY"),
+    ("/basement-waterproofing-orange-county-ny/", "en", "Basement waterproofing in Orange County, NY"),
+    ("/foundation-crack-repair/", "en", "Foundation crack repair"),
+    ("/foundation-crack-repair-cost/", "en", "Foundation crack repair cost"),
+    ("/basement-waterproofing-cost/", "en", "Basement waterproofing cost"),
+    ("/bowing-basement-walls/", "en", "Bowing basement walls"),
+    ("/crawl-space-encapsulation/", "en", "Crawl space encapsulation"),
+    ("/sump-pump-installation-repair/", "en", "Sump pump installation and repair"),
+    ("/basement-water-after-rain/", "en", "Basement water after rain"),
+    ("/wet-basement-smell-mold/", "en", "Wet basement smell and mold"),
+    ("/sump-pump-failure-what-to-do/", "en", "Sump pump failure: what to do"),
+    ("/signs-of-foundation-settling/", "en", "Signs of foundation settling"),
+    ("/es/reparacion-de-cimientos/", "es", "Reparaci\u00f3n de cimientos"),
+    ("/es/impermeabilizacion-de-sotanos/", "es", "Impermeabilizaci\u00f3n de s\u00f3tanos"),
+    ("/es/agua-en-el-sotano-despues-de-la-lluvia/", "es", "Agua en el s\u00f3tano despu\u00e9s de la lluvia"),
+    ("/es/costo-reparacion-de-grietas-en-cimientos/", "es", "Costo de reparaci\u00f3n de grietas en cimientos"),
+]
+
+CATALOG = []
+
+
+def _draft_head(fname):
+    """(url, lang, short title) for a draft file, or None."""
+    path = os.path.join(BASE, fname)
+    try:
+        text = open(path, encoding="utf-8").read()
+    except Exception:
+        return None
+    lines = text.splitlines()
+    lang = "es" if fname.startswith("DRAFT-es-") else "en"
+    url = None
+    for ln in lines[:12]:
+        if "proposed url" in ln.lower():
+            url = clean_url(ln[ln.lower().index("proposed url"):])
+            break
+    if not url:
+        url = FALLBACK_SLUGS.get(fname)
+    if not url:
+        return None
+    title = h1 = None
+    for ln in lines:
+        s = ln.strip()
+        if title is None and s.lower().startswith("**title:**"):
+            title = plain(re.sub(r"^\*\*Title:\*\*\s*", "", s))
+        if h1 is None and s.lower().startswith("**h1:**"):
+            h1 = plain(re.sub(r"^\*\*H1:\*\*\s*", "", s))
+        if h1 is None and s.startswith("# "):
+            h1 = clean_heading(plain(s[2:]))
+    head = None
+    for cand in (title, h1):
+        if cand:
+            cand = cand.split("|")[0].strip()
+            if cand and (head is None or len(cand) < len(head)):
+                head = cand
+    if not head:
+        return None
+    if len(head) > 85:
+        head = head[:82].rsplit(" ", 1)[0] + "\u2026"
+    return {"url": url, "lang": lang, "title": head}
+
+
+def _live_url_set():
+    p = os.path.join(BASE, "live-urls.txt")
+    if not os.path.exists(p):
+        return None
+    urls = set()
+    for ln in open(p, encoding="utf-8"):
+        ln = ln.strip()
+        if ln:
+            urls.add(ln)
+    return urls
+
+
+def build_catalog():
+    live = _live_url_set()
+    cat = {}
+    for fname in sorted(os.listdir(BASE)):
+        if fname.startswith("DRAFT-") and fname.endswith(".md"):
+            if fname in SKIP_FILES:
+                continue
+            d = _draft_head(fname)
+            if d:
+                cat[d["url"]] = d
+    for url, lang, title in CORE_CATALOG:
+        cat.setdefault(url, {"url": url, "lang": lang, "title": title})
+    if live is not None:
+        keep = live | CATALOG_EXTRA
+        cat = {u: d for u, d in cat.items() if u in keep}
+    return [cat[u] for u in sorted(cat)]
+
+
+_REL_STOP = {
+    "basement", "water", "guide", "the", "of", "for", "after", "your",
+    "what", "when", "from", "with", "into", "onto", "sotano", "sotanos",
+    "agua", "del", "las", "los", "una", "uno", "por", "para", "cuando",
+    "como", "tras", "despues", "en", "el", "la", "de", "y", "or", "vs",
+    "if", "is", "in", "on", "at", "to", "a",
+}
+
+
+def _rel_tokens(url):
+    seg = url.strip("/").split("/")[-1]
+    return {t for t in seg.split("-") if len(t) > 2 and t not in _REL_STOP}
+
+
+def related_block(url, lang):
+    """The related-guides block appended to every draft-built guide."""
+    if not CATALOG:
+        return ""
+    mine = _rel_tokens(url)
+    my_prob = problem_for(url.strip("/"), lang)
+    scored = []
+    for d in CATALOG:
+        if d["url"] == url or d["lang"] != lang:
+            continue
+        shared = len(mine & _rel_tokens(d["url"]))
+        same_prob = 1 if (my_prob and problem_for(
+            d["url"].strip("/"), lang) == my_prob) else 0
+        scored.append((shared, same_prob, d))
+    scored.sort(key=lambda x: (-x[0], -x[1], x[2]["url"]))
+    picks = [d for sh, sp, d in scored if sh >= 1][:4]
+    if len(picks) < 3:
+        for sh, sp, d in scored:
+            if d not in picks and sp:
+                picks.append(d)
+            if len(picks) >= 4:
+                break
+    if len(picks) < 3:
+        return ""
+    items = "\n".join(
+        f'    <li><a href="{d["url"]}">{H.escape(d["title"])}</a></li>'
+        for d in picks)
+    if lang == "es":
+        return (f'\n<section>\n  <h2>Gu\u00edas relacionadas</h2>\n  <ul>\n{items}\n'
+                f'  </ul>\n  <p><a href="/es/guias/">Ver todas las gu\u00edas '
+                f'en espa\u00f1ol</a></p>\n</section>')
+    return (f'\n<section>\n  <h2>Related guides</h2>\n  <ul>\n{items}\n  </ul>\n'
+            f'  <p><a href="/guides/">See all homeowner guides</a></p>\n</section>')
+
+
+_HUB_GROUPS_EN = [
+    ("water", "Water in the basement"),
+    ("sump", "Sump pumps"),
+    ("cracks", "Cracks in the foundation"),
+    ("bowing", "Bowing and leaning walls"),
+    ("mold", "Musty smell and mold"),
+    ("floors", "Settling and uneven floors"),
+    ("crawl", "Crawl spaces"),
+    ("", "More guides"),
+]
+_HUB_GROUPS_ES = [
+    ("water", "Agua en el s\u00f3tano"),
+    ("sump", "Bombas de sumidero"),
+    ("cracks", "Grietas en los cimientos"),
+    ("bowing", "Paredes combadas o inclinadas"),
+    ("mold", "Olor a humedad y moho"),
+    ("floors", "Asentamiento y pisos desnivelados"),
+    ("crawl", "Espacios de acceso (crawl space)"),
+    ("", "M\u00e1s gu\u00edas"),
+]
+
+
+def _is_town_url(url):
+    seg = url.strip("/").split("/")[-1]
+    return seg.endswith("-ny") or "-newburgh-" in seg
+
+
+def write_guides_hubs():
+    """Write /guides/ and /es/guias/ from the live catalog."""
+    if not CATALOG:
+        return []
+    written = []
+    for lang, hub_url, twin, groups, towns_h in (
+        ("en", "/guides/", "/es/guias/", _HUB_GROUPS_EN, "Town pages"),
+        ("es", "/es/guias/", "/guides/", _HUB_GROUPS_ES, "P\u00e1ginas por pueblo"),
+    ):
+        entries = [d for d in CATALOG if d["lang"] == lang]
+        towns = [d for d in entries if _is_town_url(d["url"])]
+        guides = [d for d in entries if not _is_town_url(d["url"])]
+        parts = [bs.disclosure(lang)]
+        by_prob = {}
+        for d in guides:
+            by_prob.setdefault(problem_for(d["url"].strip("/"), lang),
+                               []).append(d)
+        for prob, label in groups:
+            items = sorted(by_prob.get(prob, []), key=lambda d: d["url"])
+            if not items:
+                continue
+            lis = "\n".join(
+                f'    <li><a href="{d["url"]}">{H.escape(d["title"])}</a></li>'
+                for d in items)
+            parts.append(f"<section>\n  <h2>{label}</h2>\n  <ul>\n{lis}\n"
+                         f"  </ul>\n</section>")
+        if towns:
+            lis = "\n".join(
+                f'    <li><a href="{d["url"]}">{H.escape(d["title"])}</a></li>'
+                for d in sorted(towns, key=lambda d: d["url"]))
+            parts.append(f"<section>\n  <h2>{towns_h}</h2>\n  <ul>\n{lis}\n"
+                         f"  </ul>\n</section>")
+        body = "\n".join(parts)
+        if lang == "es":
+            title = "Gu\u00edas para Propietarios | " + BIZ_PLAIN
+            h1 = "Gu\u00edas para propietarios"
+            lede = ("Gu\u00edas en espa\u00f1ol sobre los problemas de cimientos y "
+                    "s\u00f3tanos del condado de Orange: qu\u00e9 suele significar cada "
+                    "uno, qu\u00e9 puede revisar usted mismo y cu\u00e1ndo conviene que "
+                    "un especialista lo vea en persona.")
+            desc = ("Gu\u00edas en espa\u00f1ol para propietarios del condado de Orange, "
+                    "NY: agua en el s\u00f3tano, grietas, bombas de sumidero y m\u00e1s "
+                    "\u2014 qu\u00e9 significa cada problema y cu\u00e1ndo pedir una "
+                    "cotizaci\u00f3n gratuita.")
+        else:
+            title = "Homeowner Guides | " + BIZ_PLAIN
+            h1 = "Homeowner guides"
+            lede = ("Plain-language guides to the foundation and basement problems "
+                    "Orange County homeowners actually find \u2014 what each one "
+                    "usually means, what you can check yourself, and when it is time "
+                    "to have a specialist look in person.")
+            desc = ("Homeowner guides for Orange County, NY: wet basements, "
+                    "foundation cracks, sump pumps and more \u2014 what each problem "
+                    "usually means and when to request a free estimate.")
+        html = bs.render(lang, title, desc, twin, body,
+                         hero_h1=h1, hero_lede=lede)
+        html = bs.seo_inject(html, hub_url)
+        rel = hub_url.strip("/") + "/index.html"
+        dest = os.path.join(BASE, rel)
+        os.makedirs(os.path.dirname(dest), exist_ok=True)
+        with open(dest, "w", encoding="utf-8") as f:
+            f.write(html)
+        written.append(hub_url)
+    return written
+
+
 def convert(fname):
     path = os.path.join(BASE, fname)
     text = open(path, encoding="utf-8").read()
@@ -205,11 +486,27 @@ def convert(fname):
             + "  <p>Complete este formulario y su solicitud irá a un especialista local "
               "independiente — no a una lista de empresas. La evaluación es gratuita y "
               "sin obligación.</p>\n  "
+            + "  <p class=\"phone-alt\">¿Prefiere hablar en vez de escribir? Llame al "
+              "<a href=\"tel:+18456971794\">(845) 697-1794</a> y tomaremos toda su "
+              "solicitud por teléfono — sin formulario y sin necesidad de correo "
+              "electrónico.</p>\n  "
             + bs.full_form("es")
             + "\n  <p>Este servicio es para propietarios. Si usted alquila, su arrendador "
               "es la persona que puede solicitar trabajo en la propiedad — los "
               "arrendadores pueden usar este formulario para una casa de su propiedad.</p>"
             + "\n</section>")
+
+    render_kw = {}
+    if custom_body is not None:
+        # The ES get-help page renders with the capacity line and the
+        # promises section, exactly like its EN twin (live since the
+        # Dec 19, 2026 build; ported back into the generator Dec 30,
+        # 2026 so rebuilds stop dropping them).
+        render_kw = {"show_capacity": True, "show_promises": True}
+    if fname == "DRAFT-es-como-funciona.md":
+        # The ES how-it-works page carries the promises section, like
+        # its EN twin (same Dec 19 port, Dec 30, 2026).
+        render_kw = {"show_promises": True}
 
     # body conversion
     sections = []
@@ -241,7 +538,13 @@ def convert(fname):
         nonlocal cur
         flush_list()
         if cur:
-            sections.append("<section>\n" + "\n".join(cur) + "\n</section>")
+            tag = "<section>"
+            if cur[0].strip().startswith("<h2>") and "landlord" in cur[0].lower():
+                # /thank-you/ links to /before-the-contractor-visit/#landlord;
+                # the anchor id has been on the live page since the Dec 19,
+                # 2026 build (ported back into the generator Dec 30, 2026).
+                tag = '<section id="landlord">'
+            sections.append(tag + "\n" + "\n".join(cur) + "\n</section>")
             cur = []
 
     for ln in lines:
@@ -337,12 +640,27 @@ def convert(fname):
             fid = "sf-" + slug.replace("/", "-")[-14:]
             body += (f"\n<section>\n  <h2>{form_head}</h2>\n"
                      f"  {bs.short_form(lang, problem_for(slug, lang), fid)}\n</section>")
+            if slug in ROOFING_ALERT_SLUGS:
+                body += "\n" + bs.roofing_alert_block(lang, "ra-" + slug.split("/")[-1][:12])
+            body += related_block(url, lang)
         else:
             toggle = "/"
         if lang == "es" and not is_legal:
             toggle = "/"
+    if lang == "es":
+        # The ES contact page's call-instead line carries the phone-alt
+        # styling and a tappable tel: link on the live site (Dec 19, 2026
+        # build; ported back into the generator Dec 30, 2026).
+        body = body.replace(
+            "<p>¿Prefiere hablar en vez de escribir? Llame al (845) 697-1794 y "
+            "tomaremos toda su solicitud por teléfono — sin formulario y sin "
+            "necesidad de correo electrónico.</p>",
+            '<p class="phone-alt">¿Prefiere hablar en vez de escribir? Llame al '
+            '<a href="tel:+18456971794">(845) 697-1794</a> y tomaremos toda su '
+            "solicitud por teléfono — sin formulario y sin necesidad de correo "
+            "electrónico.</p>")
     html = bs.render(lang, H.escape(title, quote=True), desc, toggle, body,
-                     hero_h1=H.escape(h1), hero_lede=H.escape(lede))
+                     hero_h1=H.escape(h1), hero_lede=H.escape(lede), **render_kw)
     html = bs.seo_inject(html, url)
     rel = slug + "/index.html"
     dest = os.path.join(BASE, rel)
@@ -356,6 +674,8 @@ def convert(fname):
 
 
 def main():
+    global CATALOG
+    CATALOG = build_catalog()
     results = []
     for fname in sorted(os.listdir(BASE)):
         if not fname.startswith("DRAFT-") or not fname.endswith(".md"):
@@ -372,6 +692,8 @@ def main():
             results.append(convert(fname))
         except Exception as e:  # keep going; report the failure
             results.append({"file": fname, "status": "error", "reason": repr(e)})
+    hubs = write_guides_hubs()
+    print("HUBS WRITTEN:", hubs)
     urls = bs.write_sitemap_robots(BASE)
     built = [r for r in results if r["status"] == "built"]
     print(f"BUILT: {len(built)}  SKIPPED/ERR: {len(results) - len(built)}  SITEMAP URLS: {len(urls)}")
