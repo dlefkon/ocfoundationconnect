@@ -286,6 +286,14 @@ fieldset.field legend { font-weight: 700; color: var(--navy-dark); padding: 0 0.
   box-shadow: var(--shadow-sm);
 }
 .next-strip strong { color: #ffb98a; }
+.capacity-line {
+  background: var(--bg-soft); color: var(--ink);
+  border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 0.85rem 1.15rem; margin: 1.1rem 0 0; font-size: 0.98rem;
+}
+.capacity-line p { margin: 0; }
+.capacity-line.is-open { background: var(--ok-bg); color: var(--ok-ink); border-color: var(--ok-ink); }
+.capacity-line.is-closed { background: var(--warn-bg); color: var(--warn-ink); border-color: var(--warn-ink); }
 .hp { position: absolute !important; left: -9999px !important; width: 1px; height: 1px; overflow: hidden; }
 
 /* ---------- FAQ ---------- */
@@ -329,6 +337,18 @@ fieldset.field legend { font-weight: 700; color: var(--navy-dark); padding: 0 0.
   font-size: 0.92rem; color: var(--slate); margin: 0.8rem 0 0;
 }
 .form-privacy svg { flex: none; width: 1.15rem; height: 1.15rem; color: var(--navy); margin-top: 0.18rem; }
+
+/* ---------- Promises block (Kinks H19) — "what we will never do" ---------- */
+.promises {
+  background: #fff;
+  border: 2px solid var(--accent);
+  border-radius: 14px;
+  padding: 1.1rem 1.3rem 0.45rem;
+  margin: 1.1rem 0 0;
+  box-shadow: var(--shadow-md);
+}
+.promises h2 { margin-top: 0; color: var(--navy); }
+.promises li { margin-bottom: 0.55rem; line-height: 1.5; }
 
 /* ---------- SEM landing page (/free-estimate/) ----------
    Folded in from the page-local <style> block (Dec 12, 2026 redesign)

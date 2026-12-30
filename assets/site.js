@@ -114,10 +114,19 @@ var STRINGS = {
       "Please check back shortly, or reach us at " + CONFIG.CONTACT_EMAIL + ".",
     formSending: "Sending your request…",
     formSuccess: "Thank you — your request was sent. One independent local specialist will " +
-      "call you back at the number you gave. If you don't hear back within one business day, " +
-      "reach us at " + CONFIG.CONTACT_EMAIL + ".",
+      "call you back at the number you gave — typically within 2–3 business days, once your " +
+      "request is reviewed, the specialist's payment posts and clears, and your request is " +
+      "released (sooner when possible; weekends and holidays add time). If you don't hear " +
+      "back within 3 business days, " +
+      "reach us at " + CONFIG.CONTACT_EMAIL + "." +
+      " Renting out the property? A copyable note you can forward to your tenant — with the request date, what happens next, and our number (845) 697-1794 — is on the confirmation page: /thank-you/",
     formError: "Something went wrong and your request was not sent. Please try again, " +
       "or reach us at " + CONFIG.CONTACT_EMAIL + ".",
+    callbackRequired: "Please pick the best time to call you back — morning, afternoon, or evening.",
+    callbackLabels: { morning: "Morning", afternoon: "Afternoon", evening: "Evening" },
+    callbackEcho: function (label) {
+      return " You picked: " + label + " — the contractor will call then.";
+    },
     pickerCta: "Request a free estimate for this problem",
     taggedAs: "Problem selected:"
   },
@@ -136,10 +145,19 @@ var STRINGS = {
       "Vuelva a intentarlo en breve o escríbanos a " + CONFIG.CONTACT_EMAIL + ".",
     formSending: "Enviando su solicitud…",
     formSuccess: "Gracias: su solicitud fue enviada. Un especialista local independiente le " +
-      "llamará al número que indicó. Si no recibe respuesta en un día hábil, " +
-      "escríbanos a " + CONFIG.CONTACT_EMAIL + ".",
+      "llamará al número que indicó, normalmente en 2–3 días hábiles, una vez que su " +
+      "solicitud sea revisada, el pago del especialista se registre y se libere, y su " +
+      "solicitud sea entregada (antes cuando es posible; los fines de semana y días " +
+      "festivos añaden tiempo). Si no recibe respuesta en 3 días hábiles, " +
+      "escríbanos a " + CONFIG.CONTACT_EMAIL + "." +
+      " ¿Alquila la propiedad? En la página de confirmación (/thank-you/) hay una nota lista para copiar y enviar a su inquilino, con la fecha de la solicitud, qué sigue y nuestro número (845) 697-1794.",
     formError: "Algo salió mal y su solicitud no fue enviada. Inténtelo de nuevo " +
       "o escríbanos a " + CONFIG.CONTACT_EMAIL + ".",
+    callbackRequired: "Elija el mejor momento para llamarle: por la mañana, por la tarde o al final de la tarde.",
+    callbackLabels: { morning: "Por la mañana", afternoon: "Por la tarde", evening: "Al final de la tarde" },
+    callbackEcho: function (label) {
+      return " Usted eligió: " + label + " — el contratista llamará en ese momento.";
+    },
     pickerCta: "Pedir una cotización gratuita para este problema",
     taggedAs: "Problema seleccionado:"
   }
@@ -168,6 +186,20 @@ var STRINGS = {
     } else {
       btn.setAttribute("href", GET_HELP);
     }
+  });
+
+  /* ---------- Click-to-call measurement (panel move 1 / A8) ----------
+     Any tap on a tel: link is reported to the dataLayer, so call
+     intent is measurable alongside form leads. */
+  document.addEventListener("click", function (ev) {
+    var a = (ev.target && ev.target.closest)
+      ? ev.target.closest('a[href^="tel:"]') : null;
+    if (!a) { return; }
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push({
+      event: "click_to_call",
+      phone_number: (a.getAttribute("href") || "").replace(/^tel:/, "")
+    });
   });
 
   /* ---------- Footer year ---------- */
@@ -234,6 +266,46 @@ var STRINGS = {
     });
   });
 
+  /* ---------- Lead source capture (F2) ----------
+     First-touch UTM/gclid capture. On every page: read the five
+     parameters from THIS page's URL; any parameter present is stored
+     in sessionStorage ONLY if no value is already stored for it —
+     first touch wins, and a later page's absent/direct parameters
+     never erase a stored campaign. landing_page is the path of the
+     first page of the session that ran this block. Every .lead-form
+     on the page then has its hidden source fields (build_site.py
+     SOURCE_FIELDS) filled from the stored values, so the existing
+     FormData -> JSON submit handler includes them in the FormSubmit
+     submission with no handler change. Direct/organic visits store
+     and submit nothing — the empty fields are the organic signal. */
+  var SRC_FIELDS = ["utm_source", "utm_medium", "utm_campaign", "utm_term", "gclid"];
+  var SRC_STORE_KEY = "ocf_source_v1";
+  function srcReadStore() {
+    try {
+      return JSON.parse(window.sessionStorage.getItem(SRC_STORE_KEY) || "{}") || {};
+    } catch (e) { return {}; }
+  }
+  function srcWriteStore(obj) {
+    try { window.sessionStorage.setItem(SRC_STORE_KEY, JSON.stringify(obj)); } catch (e) {}
+  }
+  var srcStore = srcReadStore();
+  var srcParams = new URLSearchParams(window.location.search);
+  SRC_FIELDS.forEach(function (key) {
+    var v = srcParams.get(key);
+    if (v && !srcStore[key]) { srcStore[key] = v; }
+  });
+  if (!srcStore.landing_page) { srcStore.landing_page = window.location.pathname; }
+  srcWriteStore(srcStore);
+  function fillSourceFields() {
+    $$(".lead-form").forEach(function (form) {
+      SRC_FIELDS.concat(["landing_page"]).forEach(function (key) {
+        var input = $("input[name='" + key + "']", form);
+        if (input) { input.value = srcStore[key] || ""; }
+      });
+    });
+  }
+  fillSourceFields();
+
   /* ---------- Lead forms ---------- */
   $$(".lead-form").forEach(function (form) {
     form.addEventListener("submit", function (ev) {
@@ -253,6 +325,19 @@ var STRINGS = {
         notice.setAttribute("tabindex", "-1");
         notice.focus({ preventScroll: false });
       }
+      /* H50: callback time is required — the form carries novalidate,
+         so enforce here with the same notice pattern. Forms without a
+         callback group (short forms, referral form) skip this check. */
+      var cbChecked = $("input[name='callback']:checked", form);
+      var cbAny = $("input[name='callback']", form);
+      if (cbAny && !cbChecked) {
+        showNotice(S.callbackRequired);
+        return;
+      }
+      var cbLabel = "";
+      if (cbChecked && S.callbackLabels) {
+        cbLabel = S.callbackLabels[cbChecked.value] || cbChecked.value;
+      }
       if (!CONFIG.FORM_ENDPOINT) {
         showNotice(S.formNotLive);
         return;
@@ -262,6 +347,7 @@ var STRINGS = {
          the commented placeholder in the form markup) joins the payload
          when that account is active. */
       var data = {};
+      fillSourceFields();
       new FormData(form).forEach(function (value, key) {
         if (key === "company_website") { return; }
         data[key] = value;
@@ -287,7 +373,18 @@ var STRINGS = {
       }).then(function (res) {
         if (!res.ok) { throw new Error("form backend " + res.status); }
         form.reset();
-        showNotice(form.getAttribute("data-success") || S.formSuccess);
+        /* Lead conversion event (search-ranking panel move 1 / A8,
+           Dec 30, 2026): the signal Google Ads optimizes against.
+           Fires only here — on a confirmed backend success, never on
+           submit and never on error. GTM (in every page head) picks
+           it up from the dataLayer. */
+        window.dataLayer = window.dataLayer || [];
+        window.dataLayer.push({
+          event: "generate_lead",
+          form_page: window.location.pathname
+        });
+        showNotice((form.getAttribute("data-success") || S.formSuccess) +
+          (cbLabel ? S.callbackEcho(cbLabel) : ""));
       }).catch(function () {
         showNotice(S.formError);
       }).then(function () {
